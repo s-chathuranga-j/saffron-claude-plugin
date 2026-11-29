@@ -3,14 +3,14 @@ name: saffron
 description: Create, translate, or edit Saffron test scenarios in .saffron or .feature files, browser UI tests and HTTP API tests (@api) alike, including validating their recordings and replay. Use when asked to author or fix these test files in a Saffron project. Do not activate for ordinary application development, generic Cucumber projects, or requests only to run existing tests, inspect reports, review proposals, or configure Saffron.
 license: Saffron Free Use License v1.1, which lets you edit and share this skill (see the saffron-ai package LICENSE)
 metadata:
-  saffron-ai: "1.5.0"
+  saffron-ai: "1.5.1"
   author: saffron-ai
   homepage: https://saffron-ai.io
 ---
 
 # Saffron
 
-This skill describes saffron-ai 1.5.0 (see the compatibility page: https://saffron-ai.io/docs/compatibility).
+This skill describes saffron-ai 1.5.1 (see the compatibility page: https://saffron-ai.io/docs/compatibility).
 
 Apply this workflow only when asked to create, translate, or edit Saffron
 scenarios in `.saffron` or `.feature` files. A Saffron mention or an
@@ -426,10 +426,13 @@ values. A blank cell is refused the same way, or, when its step types
 rows too. A value the page sets in its own way (a phone or IBAN in
 blocks, an id zero-padded inside a longer one like `INV-000104`, a date
 cell shown in another format, an amount shown with other decimals, a database amount whose cell is
-written with a decimal comma or a currency (`12,50`), a data
+written with a decimal comma or a currency (`12,50`), a number shown as a
+percentage, abbreviated or from cents (`0.15` as "15%", `1500` as "1.5K",
+`1250` as "$12.50"), a number grouped in lakhs (`100000` as "1,00,000"), a data
 row's value with outer spaces shown trimmed) binds the recording to its
 row the same way: give the cell the value as the page shows it, or give
-the shown value an Examples column of its own. Keep a check that lists all rows' values out of the Outline.
+the shown value an Examples column of its own. Keep a check that lists several rows' values (a text, or a regex of
+alternatives like `red|green|blue`) out of the Outline.
 A check that names a column only in its prose follows the row only after a step that types, sends or opens the value
 (`When I log in as "<user>"`), or in the session the column names (`As "<user>"`); after a step that only clicks or
 picks by it (`When I select the <plan> plan`) it is bound, so write the value in the text it expects or scope it to the

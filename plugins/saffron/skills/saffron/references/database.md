@@ -111,7 +111,13 @@ Scenario: A new customer is saved
   every value of an `IN`, needs such a bind (`email = $1 OR role =
   'admin'` is refused); one side of an `AND` is enough. `<>`, `NOT (...)`, a
   range alone, a bind in `LIMIT`, and `UNION` are refused, and a subquery
-  must tie its own rows. A `WHERE` that contradicts itself matches no row whatever the data, so it is refused: `name = $1 AND name <> $1`, a column compared with itself, `= $1` beside `IS NULL` on that column, an `IN` list whose every bind is also excluded, SQLite's `IS NOT $1` or PostgreSQL's `IS DISTINCT FROM $1` beside the same pin. So is a MongoDB filter that excludes the value it asks for (`$eq` or `$in` beside `$ne` or `$nin`, an `$all` value also excluded, a value beside `{"$exists": false}`, also across an `$and`), the same on DynamoDB with `$ne` (it has no `$nin` or `$all`), and a Firestore `where` with `==` and `!=` (or `in` and `not-in`) of one bind on one field. A `LIKE` value made only of `%` or `_` (an
+  must tie its own rows. Every table is linked to another by a comparison
+  of its columns with another table's (`JOIN orders o ON o.customer_id =
+  c.id`; casts, functions, JSON operators and ranges such as `BETWEEN` are
+  fine); a comma with no link, a join on a bind alone, a join on columns
+  written without their table, a subquery among the columns not correlated
+  with the outer row, or an `EXISTS` or scalar subquery in the `WHERE` that
+  does not compare one of its columns with the outer table's is refused. A `WHERE` that contradicts itself matches no row whatever the data, so it is refused: `name = $1 AND name <> $1`, a column compared with itself, `= $1` beside `IS NULL` on that column, an `IN` list whose every bind is also excluded, SQLite's `IS NOT $1` or PostgreSQL's `IS DISTINCT FROM $1` beside the same pin. So is a MongoDB filter that excludes the value it asks for (`$eq` or `$in` beside `$ne` or `$nin`, an `$all` value also excluded, a value beside `{"$exists": false}`, also across an `$and`), the same on DynamoDB with `$ne` (it has no `$nin` or `$all`), and a Firestore `where` with `==` and `!=` (or `in` and `not-in`) of one bind on one field. A `LIKE` value made only of `%` or `_` (an
   Examples cell too) matches every row, so it is refused unless another
   condition ties the rows. In a "not in the database" check a `LIKE` value
   holding a backslash (a `[` on SQL Server) is refused: compare that text
@@ -228,6 +234,11 @@ type that no longer fits), the agent repairs where the query looks: its
 table, columns and joins. Its binds, its expected rows and its row count
 are locked: a repair that changes any of them, or adds a `LIMIT`,
 `DISTINCT`, `GROUP BY` or aggregate, is refused, and the step stays red.
+Each bind that picked the recorded rows must still pick the repaired ones:
+with those binds replaced by values no row holds, the repaired query must
+find nothing, or the repair is refused. A repair may not read a bind
+through a function the recorded query did not use, nor through a cast to
+a whole number or a text of limited length.
 A check that expects no rows, a `count(*)` of 0, a count from an Outline
 column, or a field that must not be there, is not repaired: record it again.
 A repaired check, and a heal that adds or changes a database write, is
@@ -261,7 +272,14 @@ value a placeholder bound from the step:
   to a bind, or `$in` binds, ties a check, on each side of an `$or`.
   Compare embedded fields with dotted paths (`"addr.city": "$1"`), never a
   whole document or list as a value, plainly or under `$eq`, `$ne`, `$in`,
-  `$nin` or `$all`. Placeholders start at `$1`.
+  `$nin` or `$all`. Two fields of one list item go under `$elemMatch`
+  (`{"items": {"$elemMatch": {"sku": "$2", "qty": "$3:number"}}}`):
+  `"items.sku"` beside `"items.qty"` may each be met by a different item,
+  so it is refused when a document holds that field as a list. A check
+  that holds through `$ne`, `$nin`, `$not` or `$nor` is read again with the
+  value as each other type and is red when it then fails, so type the bind
+  as the field holds it; a negated field no document has is refused.
+  Placeholders start at `$1`.
 - A "not in the database" check is red when its filter finds a document
   with a bind sent as another type (an ObjectId's hex as text), when no
   document has a field the filter finds documents by (compared with a
@@ -323,10 +341,13 @@ One JSON command per step, every value a placeholder:
 - A key attribute is sent as the type the table declares. Any other
   attribute that is not text names its type: `"$1:number"`, `"$1:bool"`,
   `"$1:binary"` (bytes as `0x` hex). A bind given as null finds an
-  attribute held as NULL. A "not in the database" check is red when an
-  item is found with a bind sent as another type (both ends of a range
-  too), or when it compares a set or a list with a value, and never reads
-  a global secondary index.
+  attribute held as NULL, never a missing one: a "not in the database"
+  check on null is red while an item lacks the attribute, so add
+  `{"attr": {"$exists": false}}` beside it for "missing or null". A "not
+  in the database" check is red when an item is found with a bind sent as
+  another type (both ends of a range too), or when it compares a set or a
+  list with a value, and never reads a global secondary index. A check
+  through `$ne` or `<>` is read again with the value as each other type.
 - A `put` never replaces an item; an `update` changes one item that is
   there, never a key attribute. Cleanup deletes the put item and puts set
   attributes back. A DynamoDB check is never repaired.
@@ -358,6 +379,9 @@ One JSON command per step, every value a placeholder:
   a range too), when it compares a list by `==` or `in` (write
   `array-contains` or `array-contains-any`) or one value by
   `array-contains`, and refused on a collection that holds no document.
+  `== null` never finds a document without the field, so a "not in the
+  database" check on it is red while one lacks it. Every collection in a
+  subcollection's path must hold documents (a misspelt parent is refused).
 - A row holds the document's fields with `__id__` and `__path__`. A
   `create` never writes over a document; cleanup deletes created
   documents and puts set fields back. A Firestore check is never
