@@ -84,7 +84,9 @@ Feature: Customers API
 - **Refer to earlier results by intent** ("the customer", "the order I
   placed"), never by an id you saw while exploring. The agent keeps the
   response fields later steps need and records them as `{captured:name}`,
-  so replay uses the id its own request got.
+  so replay uses the id its own request got. A field that is JSON `null`
+  holds no value to keep: replay refuses it (red), so keep a field that
+  holds the value.
 - **`Then` steps say what must be true of a response**: its status, a
   field's value, or "should match the contract" for a schema check. A
   `Then` that needs fresh data reads it itself (the agent sends a GET

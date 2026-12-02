@@ -154,6 +154,10 @@ Scenario: A new customer is saved
   `WHERE`, never `/0/discount` exists false, which is refused. A field
   that must not be in a JSON column (`/0/data/discount`) holds only when
   that row is there.
+- Check a column the table holds, never a fixed value (`SELECT TRUE AS
+  paid`, `NULL AS discount`), which is refused. A check on `/0/...` of a
+  query with no `ORDER BY` holds only when every row it finds holds it: tie the `WHERE` to one row (a
+  unique value) or sort the rows.
 - A "differs" check reads text that spells a number as the number (a
   decimal, a bigint and a count come back as text), and a number the
   driver returns as one (SQLite's `REAL`, a document's number) the same

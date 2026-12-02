@@ -1,0 +1,75 @@
+# Native app tests (`@mobile`, preview)
+
+A feature tagged `@mobile` drives a native app on an iOS simulator or an
+Android emulator. The agent records each platform once
+(`<scenario>.ios.json`, `<scenario>.android.json`), every later run
+replays it at zero tokens, and `Then` steps are never healed, as for
+browser scenarios.
+
+## Before writing
+
+1. The project needs Mobilewright (`npm install --save-dev --save-exact
+   mobilewright@0.0.71`) and a `mobile` block in `saffron.config.json`;
+   `npx saffron init --mobile` writes one. Each platform names the app's
+   `bundleId`, the `device` and, for Android, the `app` (the APK).
+2. Boot the simulator or the emulator before a run.
+3. Look at the screen with the Mobile MCP tools `init --mobile` registers
+   (`mobile-mcp`) to find each control's label and accessibility
+   identifier. They are for looking only: Saffron records through its own
+   tools.
+
+## Writing steps
+
+- A browser test of a phone-sized page is no app test: tag it
+  `@mobile-view`, never `@mobile`. An app test is tagged `@mobile`, never
+  `@mobile-view`, which runs in the browser.
+- Tag the feature or the scenario `@mobile`. Add `@ios` or `@android` only
+  for a scenario that exists on one platform (Face ID, a back button). The
+  same step text runs on both platforms; never write a platform's control
+  names into a step that runs on both.
+- Name what the user sees: a button's label, a field's label, a heading.
+  Two elements that fit a step are a red, never the first of them, so name
+  the screen or the list when a label repeats. A row is named by its own
+  accessibility identifier or label: a row with neither cannot scope a
+  control inside it ("the price in the Coffee row" is refused there), so
+  give the row an identifier.
+- A count or an "every" check names its list ("the menu lists 200 items"):
+  the runner scrolls that list to its end and counts every item, two side
+  by side in a grid as two. A count of only some items names what they
+  show ("2 orders show Pending"). A list check is red while another app
+  is in front, and a list of alike rows (with a floating button or a
+  pinned header among them) is red as rows that cannot be told apart:
+  give each row a test id or a text of its own.
+- A list that scrolls sideways (a carousel), or a wide list whose items
+  on screen stand in one row, is refused for counts, each and absence:
+  check a total the screen shows, or count through an API or database
+  step.
+- In an Outline, a step that taps, checks or unchecks by a row's value
+  names its column, as in the browser.
+- Secrets go in `{env:NAME}` as in a browser scenario; a typed secret never
+  reaches the recording, the report or the trace.
+- API and database steps work inside a mobile scenario.
+
+## Refused before the run
+
+A scenario tagged both `@mobile` and `@api`, browser sessions (`As
+"..."`), a `Fixture:` in a mobile feature, an Outline whose rows (an
+Examples block's tags) disagree on `@mobile`, `@ios` or `@android`, and a
+platform the config does not set up.
+
+`saffron eject` writes an `@mobile` scenario as a `test.fixme` (not
+exported yet).
+
+`@ios` or `@android` without `@mobile` is a browser tag, as before: such a
+scenario runs in the browser (the run prints a note).
+
+## Limits worth knowing
+
+- A transparent control, or one under an opaque cover, reads as visible.
+- Android does not report whether a control is enabled: enabled and
+  disabled checks are refused while recording there, so write them only for
+  `@ios`, or check what enabling changes.
+- "Not shown" holds for the screen now, or within a list for the whole list.
+  Within a section that is not a list it is refused: check the screen, or
+  the data with an API or database step.
+- iOS is slower: about half a second a tap.

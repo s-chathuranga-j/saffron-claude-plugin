@@ -1,16 +1,16 @@
 ---
 name: saffron
-description: Create, translate, or edit Saffron test scenarios in .saffron or .feature files, browser UI tests and HTTP API tests (@api) alike, including validating their recordings and replay. Use when asked to author or fix these test files in a Saffron project. Do not activate for ordinary application development, generic Cucumber projects, or requests only to run existing tests, inspect reports, review proposals, or configure Saffron.
+description: Create, translate, or edit Saffron test scenarios in .saffron or .feature files, browser UI tests, HTTP API tests (@api) and native app tests (@mobile, preview) alike, including validating their recordings and replay. Use when asked to author or fix these test files in a Saffron project. Do not activate for ordinary application development, generic Cucumber projects, or requests only to run existing tests, inspect reports, review proposals, or configure Saffron.
 license: Saffron Free Use License v1.1, which lets you edit and share this skill (see the saffron-ai package LICENSE)
 metadata:
-  saffron-ai: "1.5.1"
+  saffron-ai: "1.6.0"
   author: saffron-ai
   homepage: https://saffron-ai.io
 ---
 
 # Saffron
 
-This skill describes saffron-ai 1.5.1 (see the compatibility page: https://saffron-ai.io/docs/compatibility).
+This skill describes saffron-ai 1.6.0 (see the compatibility page: https://saffron-ai.io/docs/compatibility).
 
 Apply this workflow only when asked to create, translate, or edit Saffron
 scenarios in `.saffron` or `.feature` files. A Saffron mention or an
@@ -39,6 +39,23 @@ both; [API tests](references/api.md) has what is specific to them. Read
 it before writing or reviewing an `@api` scenario, or a step that calls
 the API from a browser scenario.
 
+A scenario tagged `@mobile` (preview) drives a native app on an iOS
+simulator or an Android emulator, recorded once per platform. Read
+[Native app tests](references/mobile.md) before writing one. Look at the
+app's screen with the Mobile MCP tools `init --mobile` registers; Saffron
+records through its own.
+
+Tag by what the test drives, never by screen size alone:
+
+- `@mobile` is a native app test. Use it only where `saffron.config.json`
+  has a `mobile` block; without one, Saffron runs an `@mobile` scenario
+  in the browser and says so.
+- `@mobile-view` is a browser test of a phone-sized page (the size comes
+  from `device` or `viewport` in the config, or `--device`). Use it in
+  web tests, in every project, and never `@mobile` for one.
+- In a project that tests a native app, tag every app test `@mobile` and
+  never `@mobile-view`, which would run it in the browser.
+
 Your job when writing tests is to make that economy work. Three rules
 matter more than everything else:
 
@@ -61,7 +78,10 @@ Prefer a `●` recorded wording verbatim. Quoted values may differ
 (`I enter "admin"` seeds from `I enter "bob"`), so parameterize with
 quotes rather than inventing new phrasings. A recording that still
 names the old value elsewhere (a `delete-bob` test id, a `#row-bob`
-selector) is not reused for the new one: that step records afresh. `saffron init` registers the
+selector) is not reused for the new one: that step records afresh. Reuse
+stays within one medium: an `@api` recording never seeds a browser
+scenario's step of the same words, nor the reverse, and each platform's
+recording seeds only that platform. `saffron init` registers the
 `saffron` MCP server with Claude Code, Cursor and VS Code; its
 `search_steps` / `list_step_sets` / `project_status` tools give the same
 answers without a shell, `run_plan` says what a run would replay and
@@ -101,7 +121,10 @@ the final assertions **last**; the trailing block of `Then` steps is
 strict under every policy. Use `Given`/`When` for actions. A text check
 passes only on text the page shows: hidden elements, hidden parts of an
 element, hidden dropdown options and frames the page hides never count,
-so "should be shown" means visible. One narrow exception to "never healed": a database check
+nor does a transparent element (`opacity: 0`) or one placed outside the
+page (a screen-reader-only label, a closed drawer moved off screen), so
+"should be shown" means visible. Text a stylesheet draws (`::after`
+content) counts as shown. One narrow exception to "never healed": a database check
 whose query fails after a schema change may have its query (table,
 columns, joins) repaired by the agent; its binds, expected rows and row
 count never change.
@@ -112,7 +135,7 @@ count never change.
 - Shared test data (accounts, names, enum values): put it in `data/*.json` and write `{data:users.admin.email}` (file, then dotted path; one value, not a list). The recording stores the token, so editing the file changes the next replay at zero tokens. Never for secrets: data files are committed. To check a whole list (an enum), point a Then step at it: `Then the status filter should list every {data:enums.OrderStatus}`; replay iterates the file's list, so adding a value needs no re-record. `Examples: {data:roles}` reads outline rows from `data/roles.csv` or a JSON list (`.saffron` only). A value that must be new on every run (an email for a sign-up) is `{unique:name}`: fresh per run, the same within it.
 - State the application must be in before the suite (seeded users, a reset database): do not script it through the UI in every scenario. The project's `saffron.config.json` takes `"setup"` and `"teardown"` shell commands, run once around `saffron run` (teardown always runs). Propose a seed script there; keep scenario steps for the behaviour under test. Data one scenario needs can be seeded inside it instead with a database seed step (`Given a customer "ann-{unique:c}@example.test" on the "basic" tier`), when the project configures `db` with writes on; see Database steps below.
 - Dates: write intent when the day should move ("1 day from today" records as `{date+1}`); a date you write out (`I enter 2026-10-10`, in a table, a data file or `{env:...}`) is entered as written on every run. An Examples cell such as `{date+2:DD.MM.YYYY}` gives each row its own day. A date the app shows in words or as a range is a token too (`{date+7:D. MMM:de-DE}`, `{date+7 - +9:MMM D, YYYY}`), never a setup script.
-- Dynamic display values: capture and compare, e.g. `I record the total as "first"` … `"first" should differ from the displayed total`.
+- Dynamic display values: capture and compare, e.g. `I record the total as "first"` … `"first" should differ from the displayed total`. A "should differ" check waits for a real value: a placeholder the page failed to fill in (`Order #undefined`, `NaN`, `null`, `[object Object]`) that the capture lacked never counts as a change.
 
 ## Authoring workflow
 
@@ -170,6 +193,8 @@ count never change.
    `unstable recording:`, a heal's `behavior change:` or `requirement not
    kept:`, a database repair or added write): fix the step and record
    again; accept such a file by name only when the note's case is meant.
+   Never pass `accept --all --include-flagged` yourself: it is for a
+   person who has read those notes.
    When a proposal's own check failed but its shared StepSet proved green,
    `saffron accept <file> --step-set "<name>"` files just that set for
    other scenarios to reuse, and leaves the proposal pending.
@@ -437,6 +462,16 @@ A check that names a column only in its prose follows the row only after a step 
 (`When I log in as "<user>"`), or in the session the column names (`As "<user>"`); after a step that only clicks or
 picks by it (`When I select the <plan> plan`) it is bound, so write the value in the text it expects or scope it to the
 row's section.
+In an Outline, a step that acts on a row's value names its column:
+`When I choose the <plan> plan`, never `When I choose the recommended plan`
+when the row decides the plan. A step that means something on the page
+says that instead (the recommended plan, the first result), and the agent
+acts on it, never on the row's value. Recording refuses a click, a tap,
+a switch or checkbox turned on or off, a radio button or an option picked
+by a row's value that neither the step nor a step before it names, and
+asks for the step to be reworded. A recording made before this rule that
+picks that way is recorded again once, and a step reused from another
+scenario is judged on the scenario it is copied into.
 Give every Examples table of an Outline the same columns (or split it into
 an Outline per table): a row whose table lacks a column the recording
 reads is refused. Rows are named `<Outline> (example N)`, so never name
@@ -500,6 +535,8 @@ Use Saffron itself first: `{date...}` tokens (ranges and locales included), capt
 - [API tests](references/api.md): `@api` scenarios, the pinned contract,
   writing and reviewing request steps, fixtures, API calls from a browser
   scenario.
+- [Native app tests](references/mobile.md): `@mobile` scenarios, `@ios`
+  and `@android`, how steps name controls and lists, what is refused.
 - [Database steps](references/database.md): checks and seeds against the
   configured database, what is recorded and refused, cleanup, and the one
   Then whose query may be repaired.

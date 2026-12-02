@@ -206,7 +206,14 @@ is 9 digits.
   Examples row's `{date+N}` cell, in any format, gives that row its own day.
 - Text assertions read only what the page shows: hidden text, hidden
   options, hidden parts of an element and anything inside a frame the
-  page hides never satisfy them.
+  page hides never satisfy them, nor a transparent element (`opacity: 0`)
+  or one placed outside the page (a screen-reader-only label, a drawer
+  moved off screen, `left: -9999px`). Content below the fold stays shown,
+  and so does text a stylesheet draws (`::after` content), for "not shown"
+  checks too.
+- A "should differ" check waits for a real value: `Order #undefined`,
+  `NaN`, `null` or `[object Object]` that the capture lacked is a value the
+  page failed to fill in, never a change.
 - Capture and compare displayed values instead of literals. A capture's
   name is letters, digits, `-` and `_` only (`before`, `booking-number`):
   a later step reads it as `{captured:name}`, and the recording tools
@@ -384,6 +391,8 @@ Tags that change how a scenario runs:
 | Tag | Effect |
 |-----|--------|
 | `@api` | An HTTP API test, with no browser ([API tests](api.md)) |
+| `@mobile` | A native app test on an iOS simulator and an Android emulator, one recording each ([Native app tests](mobile.md), preview) |
+| `@ios`, `@android` | Beside `@mobile`: the scenario runs on that platform only |
 | `@side-effects` | It changes the app's data; `run_plan` counts how often it runs |
 | `@serial` | Never runs at the same time as another `@serial` scenario |
 | `@serial:<name>` | Never runs at the same time as another scenario with that name (`@serial:rooms`); any case, and commas give several (`@serial:rooms,users`) |
