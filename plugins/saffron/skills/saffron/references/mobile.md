@@ -40,11 +40,19 @@ browser scenarios.
   is in front, and a list of alike rows (with a floating button or a
   pinned header among them) is red as rows that cannot be told apart:
   give each row a test id or a text of its own.
-- A list that scrolls sideways (a carousel), or a wide list whose items
-  on screen stand in one row, is refused for counts, each and absence:
+- A list that scrolls sideways (a carousel, full-width cards one at a
+  time included), or a wide list whose items on screen stand in one row,
+  is refused for counts, each and absence:
   check a total the screen shows, or count through an API or database
   step.
-- In an Outline, a step that taps, checks or unchecks by a row's value
+- A field's value is compared exactly, whitespace kept, as in the
+  browser: "AB  12" is not "AB 12".
+- A drag and drop names what is dragged and where it is dropped ("When I
+  drag the card to Done"); both must be on screen.
+- A link that opens another app is checked by naming the app in front
+  ("Then Safari opens", "Then the system settings are in front"); any
+  other check is red while another app is in front.
+- In an Outline, a step that taps, checks, unchecks or drags by a row's value
   names its column, as in the browser.
 - Secrets go in `{env:NAME}` as in a browser scenario; a typed secret never
   reaches the recording, the report or the trace.

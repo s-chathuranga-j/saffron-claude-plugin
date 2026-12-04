@@ -3,14 +3,14 @@ name: saffron
 description: Create, translate, or edit Saffron test scenarios in .saffron or .feature files, browser UI tests, HTTP API tests (@api) and native app tests (@mobile, preview) alike, including validating their recordings and replay. Use when asked to author or fix these test files in a Saffron project. Do not activate for ordinary application development, generic Cucumber projects, or requests only to run existing tests, inspect reports, review proposals, or configure Saffron.
 license: Saffron Free Use License v1.1, which lets you edit and share this skill (see the saffron-ai package LICENSE)
 metadata:
-  saffron-ai: "1.6.0"
+  saffron-ai: "1.6.1"
   author: saffron-ai
   homepage: https://saffron-ai.io
 ---
 
 # Saffron
 
-This skill describes saffron-ai 1.6.0 (see the compatibility page: https://saffron-ai.io/docs/compatibility).
+This skill describes saffron-ai 1.6.1 (see the compatibility page: https://saffron-ai.io/docs/compatibility).
 
 Apply this workflow only when asked to create, translate, or edit Saffron
 scenarios in `.saffron` or `.feature` files. A Saffron mention or an
@@ -121,7 +121,7 @@ the final assertions **last**; the trailing block of `Then` steps is
 strict under every policy. Use `Given`/`When` for actions. A text check
 passes only on text the page shows: hidden elements, hidden parts of an
 element, hidden dropdown options and frames the page hides never count,
-nor does a transparent element (`opacity: 0`) or one placed outside the
+nor does a transparent element (`opacity: 0`, `filter: opacity(0)`) or one placed outside the
 page (a screen-reader-only label, a closed drawer moved off screen), so
 "should be shown" means visible. Text a stylesheet draws (`::after`
 content) counts as shown. One narrow exception to "never healed": a database check
@@ -467,8 +467,8 @@ In an Outline, a step that acts on a row's value names its column:
 when the row decides the plan. A step that means something on the page
 says that instead (the recommended plan, the first result), and the agent
 acts on it, never on the row's value. Recording refuses a click, a tap,
-a switch or checkbox turned on or off, a radio button or an option picked
-by a row's value that neither the step nor a step before it names, and
+a drag (what is dragged or where it drops), a switch or checkbox turned on
+or off, a radio button or an option picked by a row's value that neither the step nor a step before it names, and
 asks for the step to be reworded. A recording made before this rule that
 picks that way is recorded again once, and a step reused from another
 scenario is judged on the scenario it is copied into.

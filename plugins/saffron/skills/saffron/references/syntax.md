@@ -206,7 +206,8 @@ is 9 digits.
   Examples row's `{date+N}` cell, in any format, gives that row its own day.
 - Text assertions read only what the page shows: hidden text, hidden
   options, hidden parts of an element and anything inside a frame the
-  page hides never satisfy them, nor a transparent element (`opacity: 0`)
+  page hides never satisfy them, nor a transparent element (`opacity: 0`,
+  `filter: opacity(0)`; a `display: contents` wrapper hides nothing)
   or one placed outside the page (a screen-reader-only label, a drawer
   moved off screen, `left: -9999px`). Content below the fold stays shown,
   and so does text a stylesheet draws (`::after` content), for "not shown"
