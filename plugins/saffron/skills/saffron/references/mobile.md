@@ -1,7 +1,7 @@
 # Native app tests (`@mobile`, preview)
 
-A feature tagged `@mobile` drives a native app on an iOS simulator or an
-Android emulator. The agent records each platform once
+A feature tagged `@mobile` drives a native app on an iOS simulator, an
+Android emulator or an Android phone. The agent records each platform once
 (`<scenario>.ios.json`, `<scenario>.android.json`), every later run
 replays it at zero tokens, and `Then` steps are never healed, as for
 browser scenarios.
@@ -11,7 +11,8 @@ browser scenarios.
 1. The project needs Mobilewright (`npm install --save-dev --save-exact
    mobilewright@0.0.71`) and a `mobile` block in `saffron.config.json`;
    `npx saffron init --mobile` writes one. Each platform names the app's
-   `bundleId`, the `device` and, for Android, the `app` (the APK).
+   `bundleId`, the `device` (or several, `devices`) and, for Android, the
+   `app` (the APK). An Android phone is named by its adb serial.
 2. Boot the simulator or the emulator before a run.
 3. Look at the screen with the Mobile MCP tools `init --mobile` registers
    (`mobile-mcp`) to find each control's label and accessibility
