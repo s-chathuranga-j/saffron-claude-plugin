@@ -17,7 +17,9 @@ browser scenarios.
 3. Look at the screen with the Mobile MCP tools `init --mobile` registers
    (`mobile-mcp`) to find each control's label and accessibility
    identifier. They are for looking only: Saffron records through its own
-   tools.
+   tools. Installed in the project (`npm install --save-dev --save-exact
+   @mobilenext/mobile-mcp@1.0.19`), Mobile MCP also gives the recording
+   agent the device's logs to read, never to act with.
 
 ## Writing steps
 
@@ -58,6 +60,13 @@ browser scenarios.
 - Secrets go in `{env:NAME}` as in a browser scenario; a typed secret never
   reaches the recording, the report or the trace.
 - API and database steps work inside a mobile scenario.
+- A web page inside the app (a web view) is written like any screen: name
+  its links, fields and buttons as they read. There are no CSS selectors or
+  URL checks there; check what a link leads to by what the next page shows.
+  On Android a web field is told apart by its HTML `id`, so give the
+  page's fields one.
+- A crash is the app's defect: never write a step that works around it.
+  The red says the app crashed and keeps its crash report.
 
 ## Refused before the run
 
@@ -82,3 +91,5 @@ scenario runs in the browser (the run prints a note).
   Within a section that is not a list it is refused: check the screen, or
   the data with an API or database step.
 - iOS is slower: about half a second a tap.
+- A web view is read through the accessibility tree only: an element the
+  page gives no name, text or `id` cannot be told apart from its like.
