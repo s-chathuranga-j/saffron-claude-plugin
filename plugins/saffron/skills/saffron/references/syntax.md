@@ -338,6 +338,11 @@ decides where that step and the ones after it run. A recording is reused
 only in its own session (named or carried over); a session taken from an
 Examples column (`As "<who>"`) is never reused across rows.
 
+In an `@mobile` scenario each person acts on a device of their own (a
+free one from `mobile.<platform>.devices`, with the app installed fresh
+on it), so list as many devices as the scenario has people; a check runs
+on its own person's device only.
+
 ## StepSets (`.saffron` only)
 
 ```gherkin

@@ -3,14 +3,14 @@ name: saffron
 description: Create, translate, or edit Saffron test scenarios in .saffron or .feature files, browser UI tests, HTTP API tests (@api) and native app tests (@mobile, preview) alike, including validating their recordings and replay. Use when asked to author or fix these test files in a Saffron project. Do not activate for ordinary application development, generic Cucumber projects, or requests only to run existing tests, inspect reports, review proposals, or configure Saffron.
 license: Saffron Free Use License v1.1, which lets you edit and share this skill (see the saffron-ai package LICENSE)
 metadata:
-  saffron-ai: "1.6.4"
+  saffron-ai: "1.6.5"
   author: saffron-ai
   homepage: https://saffron-ai.io
 ---
 
 # Saffron
 
-This skill describes saffron-ai 1.6.4 (see the compatibility page: https://saffron-ai.io/docs/compatibility).
+This skill describes saffron-ai 1.6.5 (see the compatibility page: https://saffron-ai.io/docs/compatibility).
 
 Apply this workflow only when asked to create, translate, or edit Saffron
 scenarios in `.saffron` or `.feature` files. A Saffron mention or an
@@ -327,7 +327,9 @@ starts from the top-level `storageState` (two such people start as the
 same user, and the run warns). Keep a step's `As "..."` when rewording
 it, and never copy one person's prefix onto another's step: a recording
 is reused only within its own session, so the buyer's typed address
-never seeds the seller's step.
+never seeds the seller's step. In an `@mobile` scenario each person acts
+on a device of their own from `mobile.<platform>.devices`: list as many
+devices as people (references/mobile.md).
 
 ## API tests: `@api`
 

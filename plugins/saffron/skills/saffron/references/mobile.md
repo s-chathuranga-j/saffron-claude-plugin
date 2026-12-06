@@ -15,7 +15,10 @@ browser scenarios.
    `bundleId`, the `device` (or several, `devices`) and, for Android, the
    `app` (the APK). An Android phone is named by its adb serial; an iPhone
    by its name or UDID, with `app` its signed `.ipa` and Mobilewright's agent
-   installed on it once (the run prints the command). A `cloud` block in
+   installed on it once (the run prints the command); iOS keeps an app's
+   keychain across the reinstall each scenario starts with, so an app that
+   keeps a login there clears it when started with `SAFFRON_FRESH_INSTALL=1`
+   in its environment (Saffron sets it after each reinstall). A `cloud` block in
    place of `device` (`{ "provider": "saucelabs", "device": "iPhone 1[56]" }`)
    leases a device from Mobile Next Cloud, BrowserStack, Sauce Labs, TestMu
    AI or TestingBot; its driver is installed in the project and its
@@ -79,10 +82,19 @@ browser scenarios.
 
 ## Refused before the run
 
-A scenario tagged both `@mobile` and `@api`, browser sessions (`As
-"..."`), a `Fixture:` in a mobile feature, an Outline whose rows (an
-Examples block's tags) disagree on `@mobile`, `@ios` or `@android`, and a
-platform the config does not set up.
+A scenario tagged both `@mobile` and `@api`, a `Fixture:` in a mobile
+feature, an Outline whose rows (an Examples block's tags) disagree on
+`@mobile`, `@ios` or `@android`, a platform the config does not set up,
+and a scenario with more people (`As "..."`) than the platform has
+devices.
+
+Several people in one device scenario: start a step with `As "name"`, as
+in a browser scenario. Each person acts on a device of their own, a free
+one from `mobile.<platform>.devices` (the steps before the first `As
+"..."` count as one), with the app installed fresh
+on it. List as many devices as people; a cloud block leases one. Write
+each person's checks as theirs: a check runs on that person's device
+only.
 
 `saffron eject` writes an `@mobile` scenario as a `test.fixme` (not
 exported yet).
