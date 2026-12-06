@@ -1,7 +1,8 @@
 # Native app tests (`@mobile`, preview)
 
 A feature tagged `@mobile` drives a native app on an iOS simulator, an
-Android emulator or an Android phone. The agent records each platform once
+Android emulator, an Android phone, an iPhone, or a real device leased from
+a device cloud. The agent records each platform once
 (`<scenario>.ios.json`, `<scenario>.android.json`), every later run
 replays it at zero tokens, and `Then` steps are never healed, as for
 browser scenarios.
@@ -9,11 +10,19 @@ browser scenarios.
 ## Before writing
 
 1. The project needs Mobilewright (`npm install --save-dev --save-exact
-   mobilewright@0.0.71`) and a `mobile` block in `saffron.config.json`;
+   mobilewright@1.0.0`) and a `mobile` block in `saffron.config.json`;
    `npx saffron init --mobile` writes one. Each platform names the app's
    `bundleId`, the `device` (or several, `devices`) and, for Android, the
-   `app` (the APK). An Android phone is named by its adb serial.
-2. Boot the simulator or the emulator before a run.
+   `app` (the APK). An Android phone is named by its adb serial; an iPhone
+   by its name or UDID, with `app` its signed `.ipa` and Mobilewright's agent
+   installed on it once (the run prints the command). A `cloud` block in
+   place of `device` (`{ "provider": "saucelabs", "device": "iPhone 1[56]" }`)
+   leases a device from Mobile Next Cloud, BrowserStack, Sauce Labs, TestMu
+   AI or TestingBot; its driver is installed in the project and its
+   credentials are in the environment, never in the config.
+2. Boot the simulator or the emulator before a run. A recording made on a
+   simulator replays on an iPhone or a cloud device of the platform: one
+   recording per platform.
 3. Look at the screen with the Mobile MCP tools `init --mobile` registers
    (`mobile-mcp`) to find each control's label and accessibility
    identifier. They are for looking only: Saffron records through its own
@@ -93,3 +102,9 @@ scenario runs in the browser (the run prints a note).
 - iOS is slower: about half a second a tap.
 - A web view is read through the accessibility tree only: an element the
   page gives no name, text or `id` cannot be told apart from its like.
+- Flutter: plain widgets read without `Semantics`, and
+  `Semantics(identifier: ...)` is the test id; an icon button needs a
+  tooltip, a painted control a `Semantics` label. On iOS a Flutter list
+  counts as a native one; on Android it shows as no list, so counts and
+  "not in the list" checks there are red: check the screen or the data. On
+  Android record and replay on the same kind of build (debug or release).
