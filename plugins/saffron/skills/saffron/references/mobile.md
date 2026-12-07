@@ -96,8 +96,17 @@ on it. List as many devices as people; a cloud block leases one. Write
 each person's checks as theirs: a check runs on that person's device
 only.
 
-`saffron eject` writes an `@mobile` scenario as a `test.fixme` (not
-exported yet).
+`saffron eject` writes `@mobile` scenarios as Mobilewright Test specs, one
+per feature and platform in `mobilewright/`, whose steps replay through a
+bundled copy of Saffron's mobile replayer, as strict as replay, with
+`mobilewright.config.ts` when the project has none. Run them with
+`npm install --save-dev --save-exact @mobilewright/test@1.0.0
+mobilewright@1.0.0` and `npx mobilewright test`. `{data:...}` and
+`{env:...}` values are read when a test runs (`SAFFRON_ENV`, `.env`), and
+a data value the recording still writes out that changed since recording
+fails the test at its start. A scenario with an API or database step,
+several people or a cloud device, or one a run refuses, is a `test.fixme`
+for now. Eject again after changing `saffron.config.json`.
 
 `@ios` or `@android` without `@mobile` is a browser tag, as before: such a
 scenario runs in the browser (the run prints a note).
