@@ -390,7 +390,8 @@ Scenario: ...
 tags means `or`; once `and`, `not` or a parenthesis appears, join every
 tag with `and` or `or`. The `@` may be left out. A comma always
 separates (a tag holding one cannot be named), and `&&`, `!` and `~` are
-refused: the operators are the words.
+refused: the operators are the words. In the file, part tags with spaces
+(`@smoke @slow`); one that ends in a comma is refused.
 
 Tags that change how a scenario runs:
 

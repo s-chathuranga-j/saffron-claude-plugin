@@ -158,6 +158,13 @@ Scenario: A new customer is saved
   paid`, `NULL AS discount`), which is refused. A check on `/0/...` of a
   query with no `ORDER BY` holds only when every row it finds holds it: tie the `WHERE` to one row (a
   unique value) or sort the rows.
+- Join with `JOIN`, never `LEFT JOIN`, to check that a row is there: the
+  outer join finds the other table's row with nothing beside it, so one row
+  found, an "exists", a "differs" or a `count(*)` of 1 over it is refused. A value checked
+  on the joined table's own column, `count(o.id)` and an anti-join (`WHERE
+  o.id IS NULL`) are fine. In a "not in the database" check write `NOT
+  EXISTS`, never `NOT IN (SELECT ...)` of a column that may be `NULL`, which
+  one `NULL` makes true of no row.
 - A "differs" check reads text that spells a number as the number (a
   decimal, a bigint and a count come back as text), and a number the
   driver returns as one (SQLite's `REAL`, a document's number) the same
@@ -223,7 +230,8 @@ writes, the latest first, by primary key and nothing else:
 A write that must be undone needs a table with a primary key; an `UPDATE`
 that changes a primary key is refused under `"all"`. What a recording
 wrote is undone before its proof replays it, and what the proof wrote
-before the stability and row proofs. A row cleanup cannot undo is named
+before the stability and row proofs. A row deleted by
+cleanup takes the rows its `ON DELETE CASCADE` names with it. A row cleanup cannot undo is named
 on the console and in the run report, beside its scenario (a Fixture's at
 run level), and the verdict stands. A killed run (SIGKILL, out of memory) undoes nothing, and
 rows a database trigger writes are never undone: sweep them in

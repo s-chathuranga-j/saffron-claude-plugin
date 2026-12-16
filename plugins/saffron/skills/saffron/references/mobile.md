@@ -106,7 +106,10 @@ mobilewright@1.0.0` and `npx mobilewright test`. `{data:...}` and
 a data value the recording still writes out that changed since recording
 fails the test at its start. A scenario with an API or database step,
 several people or a cloud device, or one a run refuses, is a `test.fixme`
-for now. Eject again after changing `saffron.config.json`.
+for now. Eject again after changing `saffron.config.json`, or the data
+file an Outline's `Examples: {data:...}` reads (its tests fail until
+then); eject removes a spec whose scenarios
+run elsewhere now, and only names one whose scenario is gone.
 
 `@ios` or `@android` without `@mobile` is a browser tag, as before: such a
 scenario runs in the browser (the run prints a note).
@@ -114,6 +117,10 @@ scenario runs in the browser (the run prints a note).
 ## Limits worth knowing
 
 - A transparent control, or one under an opaque cover, reads as visible.
+- A check must hold in two reads of the screen in a row, so a message shown
+  for an instant fails it: check what the app shows once it settles.
+- "Not shown" is red when the words stand inside a longer text on screen, so
+  name words only the message you mean holds.
 - Android does not report whether a control is enabled: enabled and
   disabled checks are refused while recording there, so write them only for
   `@ios`, or check what enabling changes.
