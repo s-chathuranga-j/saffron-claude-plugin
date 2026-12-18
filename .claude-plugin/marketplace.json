@@ -9,8 +9,8 @@
     {
       "name": "saffron",
       "source": "./plugins/saffron",
-      "description": "End-to-end tests in plain language, browser UI, HTTP API, database and native apps (preview), recorded once by AI and replayed at zero tokens: language server, MCP tools and agent skill.",
-      "version": "1.6.7",
+      "description": "End-to-end tests in plain language, browser UI, HTTP API, database, accessibility (beta) and native apps (preview), recorded once by AI and replayed at zero tokens: language server, MCP tools and agent skill.",
+      "version": "1.7.0",
       "category": "testing",
       "keywords": [
         "saffron",
@@ -20,7 +20,8 @@
         "lsp",
         "testing",
         "api-testing",
-        "openapi"
+        "openapi",
+        "accessibility"
       ]
     }
   ]

@@ -82,8 +82,8 @@ browser scenarios.
 
 ## Refused before the run
 
-A scenario tagged both `@mobile` and `@api`, a `Fixture:` in a mobile
-feature, an Outline whose rows (an Examples block's tags) disagree on
+A scenario tagged both `@mobile` and `@api`, a `Fixture:` in front of a
+mobile scenario, an Outline whose rows (an Examples block's tags) disagree on
 `@mobile`, `@ios` or `@android`, a platform the config does not set up,
 and a scenario with more people (`As "..."`) than the platform has
 devices.

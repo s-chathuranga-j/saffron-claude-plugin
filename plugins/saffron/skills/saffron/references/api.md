@@ -164,12 +164,12 @@ It runs once per run, before the feature's first scenario; what its
 requests keep reaches every scenario as `{captured:name}`, read-only. It
 is recorded, proved and accepted like a scenario, and its verdict is each
 scenario's floor: a red fixture makes them all red, a pending one makes a
-green one yellow. One per file, named, no Examples, `.saffron` and `@api`
-only (a browser fixture is not supported, and a `.feature` file is told
-to rename); it may invoke StepSets, and a fixture shared between features
+green one yellow. One per file, named, no Examples, `.saffron` only (a
+`.feature` file is told to rename); a browser feature's signs in instead
+([syntax](syntax.md)); it may invoke StepSets, and a fixture shared between features
 is a StepSet each one invokes. It can seed the database with `db.writes`
 on: its rows stay until the run's scenarios are done. `saffron eject`
-writes the feature's scenarios as `test.fixme`.
+writes it as a Playwright worker fixture.
 
 ## What gets recorded, and what to check in `saffron diff`
 

@@ -338,6 +338,32 @@ decides where that step and the ones after it run. A recording is reused
 only in its own session (named or carried over); a session taken from an
 Examples column (`As "<who>"`) is never reused across rows.
 
+When every scenario of a browser feature needs the same sign-in, make it
+once in a `Fixture:` block (`.saffron` files only, one per feature, above
+the first scenario, no Examples, may invoke StepSets):
+
+```gherkin
+  Fixture: Signed in as the buyer
+    Given I open the sign-in page
+    When I sign in as "{env:BUYER}" with "{env:BUYER_PASSWORD}"
+    Then I see my account page
+```
+
+It runs once before the feature's scenarios, each of which starts in its
+own browser with the cookies and storage it left, so leave the sign-in
+steps out of them and out of the `Background`, which stands above it. It
+must end in a `Then` only a signed-in person's page passes, or the file is
+refused. The page each person ends on is opened again after each scenario, in a
+new browser, and the scenario is red where that last `Then` no longer holds:
+end on a page that can always be opened and shows it without a click ("When I
+open my account", "Then I see my account details"), never on a message shown
+once or on data the scenarios change. Sign several people in with `As "buyer"` and `As "seller"`, each
+ending in a `Then` of their own, and write the names the same way in the
+scenarios. A scenario that
+signs out on the server signs the others out: put it in a feature of its
+own. Where the app allows one sign-in per person, give each feature a person
+of its own. `@api` and `@mobile` scenarios cannot stand behind a browser fixture.
+
 In an `@mobile` scenario each person acts on a device of their own (a
 free one from `mobile.<platform>.devices`, with the app installed fresh
 on it), so list as many devices as the scenario has people; a check runs

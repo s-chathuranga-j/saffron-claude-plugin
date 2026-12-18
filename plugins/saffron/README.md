@@ -20,8 +20,9 @@ One plugin gives Claude Code everything it needs to write and maintain
   sacred, secrets as `{env:VAR}` and shared values as `{data:...}`,
   StepSets, several people in one scenario (`As "buyer"`), API tests
   (`@api`) against a pinned OpenAPI contract, database checks and seeds,
-  native app tests on a simulator or emulator (`@mobile`, preview), the
-  run → review → accept workflow, and reviewing a heal made in CI.
+  native app tests on a simulator or emulator (`@mobile`, preview),
+  accessibility checks in Saffron's own words (beta), the run → review →
+  accept workflow, and reviewing a heal made in CI.
 
 ## Install
 

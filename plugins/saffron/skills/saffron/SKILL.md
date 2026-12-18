@@ -3,14 +3,14 @@ name: saffron
 description: Create, translate, or edit Saffron test scenarios in .saffron or .feature files, browser UI tests, HTTP API tests (@api) and native app tests (@mobile, preview) alike, including validating their recordings and replay. Use when asked to author or fix these test files in a Saffron project. Do not activate for ordinary application development, generic Cucumber projects, or requests only to run existing tests, inspect reports, review proposals, or configure Saffron.
 license: Saffron Free Use License v1.1, which lets you edit and share this skill (see the saffron-ai package LICENSE)
 metadata:
-  saffron-ai: "1.6.7"
+  saffron-ai: "1.7.0"
   author: saffron-ai
   homepage: https://saffron-ai.io
 ---
 
 # Saffron
 
-This skill describes saffron-ai 1.6.7 (see the compatibility page: https://saffron-ai.io/docs/compatibility).
+This skill describes saffron-ai 1.7.0 (see the compatibility page: https://saffron-ai.io/docs/compatibility).
 
 Apply this workflow only when asked to create, translate, or edit Saffron
 scenarios in `.saffron` or `.feature` files. A Saffron mention or an
@@ -55,6 +55,29 @@ Tag by what the test drives, never by screen size alone:
   web tests, in every project, and never `@mobile` for one.
 - In a project that tests a native app, tag every app test `@mobile` and
   never `@mobile-view`, which would run it in the browser.
+
+A `Then` can check a page for accessibility problems (beta), in these words
+only, which Saffron compiles itself with no agent session:
+
+- `Then the page should have no accessibility violations`
+- `Then the "Payment" dialog should have no accessibility violations` (also
+  form, section, navigation, table, by its name on the page)
+- `Then the page should have no critical or serious accessibility violations`
+- `Then the page should have no WCAG 2.1 AA violations`
+
+Only under a `Then` of a browser scenario (never in a `Fixture:`, an `@api`
+or an `@mobile` one), and only the name in quotes may come from an
+`Examples` column. Say first what the page should show (`Then 12 orders
+are listed`), so the check never looks at a page that is still loading.
+
+Add one only where a person asks for it. To check every page without
+changing a scenario, that person sets `accessibility.scan` or runs with
+`--a11y`, and `npx saffron a11y` lists what the last run found, with the
+element and the fix. Never accept a problem (`saffron a11y accept`) or set
+`accessibility.failTests` to make a run pass: both are a person's
+decision. Fix the app instead; the failure names the element and the fix.
+An editor's hint about new accessibility issues after a step is about the
+app's page too: leave the step as it is.
 
 Your job when writing tests is to make that economy work. Three rules
 matter more than everything else:
@@ -190,7 +213,7 @@ count never change.
    one (`insensitive check:`, `volatile locator:`, `row not proved:`,
    `check weakened:`, `date not following the clock:`, `data not
    followed:`, `write not finished:`, `check changed the page:`,
-   `unstable recording:`, a heal's `behavior change:` or `requirement not
+   `unstable recording:`, `page not finished:`, a heal's `behavior change:` or `requirement not
    kept:`, a database repair or added write): fix the step and record
    again; accept such a file by name only when the note's case is meant.
    Never pass `accept --all --include-flagged` yourself: it is for a
@@ -357,7 +380,9 @@ Pin the contract first (`npx saffron api pin <url or file>`; OpenAPI 3.0,
 3.1 or 3.2), and read [API tests](references/api.md) for the recording,
 review and run details, and for a `Fixture:` block: steps an `@api`
 `.saffron` feature runs once before its scenarios, which read what it
-kept as `{captured:name}`.
+kept as `{captured:name}`. In a browser feature a `Fixture:` signs in
+once and every scenario starts signed in
+([syntax](references/syntax.md)).
 
 ## Database steps (beta)
 
@@ -429,6 +454,11 @@ npx saffron status --json                   # confirm affected scenario state
 npx saffron ui                              # the same loop in a local page, for people (not for agents)
 npx saffron api pin <url or file>           # pin the API contract @api scenarios check against
 ```
+
+When a run says another run is going in the project, it may be a person's:
+leave it alone, never stop it or delete its file. A scenario that run is
+recording is red in yours without an agent session, and a device it uses
+stops yours (exit 2): run again when it has ended.
 
 Results: **green** = cached pass · **yellow** = pending review · **red** =
 failed. `verified ✓` means the proposal's zero-AI proof replay passed;
