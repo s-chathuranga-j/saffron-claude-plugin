@@ -20,12 +20,17 @@ Spell the headers and step keywords exactly: `Feature:`, `Scenario:`,
 `Scenario Outline:`, `Examples:`, `Background:`, `StepSet:`, and each step
 keyword followed by one space. Gherkin reads a line it does not know as
 the description above it, so `scenario:` in lower case, `Scenario :`,
-`Scenario Name` with no colon, a tab after `Given`, or `stepset` would
-drop the scenario or the step from the run without a word, even with a
-single step or `*` steps under the header. Saffron refuses such a file
-instead, naming the line. Prose stays prose: a description line may start
-with "When" or "and", and `* item` bullets may follow a line like
-`Example usage:`.
+`Scenario Name` with no colon, a tab or an invisible character after `Given`,
+two spaces inside a keyword of several words (`Gegeben sei`), or `stepset`
+would drop the scenario or the step from the run without a word, even with
+a single step or `*` steps under the header. Saffron refuses such a file
+instead, naming the line, with each invisible character shown as its escape
+(`\u200B`). Prose stays prose: a description line may start with "When" or
+"and", and `* item` bullets may follow a line like `Example usage:` in a
+Feature's description. In a scenario's own description, start a list with
+`-`: a `*` line there is a step. Start no description line with a word one
+slip from Given, When or Then (`Teen accounts ...`), and no two lines of a
+Feature's description with step keywords.
 
 `And`/`But` inherit action-vs-assertion from the preceding step. The
 trailing block of assertions is always strict; under the opt-in
