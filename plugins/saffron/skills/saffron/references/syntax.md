@@ -20,17 +20,26 @@ Spell the headers and step keywords exactly: `Feature:`, `Scenario:`,
 `Scenario Outline:`, `Examples:`, `Background:`, `StepSet:`, and each step
 keyword followed by one space. Gherkin reads a line it does not know as
 the description above it, so `scenario:` in lower case, `Scenario :`,
-`Scenario Name` with no colon, a tab or an invisible character after `Given`,
+`Scenario  Outline:` with two spaces, `Scenario Name` with no colon, `场景：`
+with a full-width colon, `场景1:` numbered before its colon (write
+`场景: 1 ...`), a tag typed with a full-width `＠`, a tab or an
+invisible character after `Given` or inside it (a zero-width joiner
+there is not refused: type none),
 two spaces inside a keyword of several words (`Gegeben sei`), or `stepset`
 would drop the scenario or the step from the run without a word, even with
 a single step or `*` steps under the header. Saffron refuses such a file
 instead, naming the line, with each invisible character shown as its escape
-(`\u200B`). Prose stays prose: a description line may start with "When" or
+(`\u200B`). One case is not refused: above a file's first scenario, a
+header with a wrong letter or other words (`Senario: Buy`) over a single
+step still reads as description, so check that the run lists every
+scenario. Prose stays prose: a description line may start with "When" or
 "and", and `* item` bullets may follow a line like `Example usage:` in a
 Feature's description. In a scenario's own description, start a list with
 `-`: a `*` line there is a step. Start no description line with a word one
 slip from Given, When or Then (`Teen accounts ...`), and no two lines of a
-Feature's description with step keywords.
+Feature's description with step keywords. In Chinese and Japanese, write no
+label with a full-width colon (`背景：...`) in a description that has a line
+starting with a step keyword (`当前...` starts with `当`).
 
 `And`/`But` inherit action-vs-assertion from the preceding step. The
 trailing block of assertions is always strict; under the opt-in
