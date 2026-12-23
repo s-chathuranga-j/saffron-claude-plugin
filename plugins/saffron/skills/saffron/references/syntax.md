@@ -19,35 +19,44 @@ But I should not see an error banner
 Spell the headers and step keywords exactly: `Feature:`, `Scenario:`,
 `Scenario Outline:`, `Examples:`, `Background:`, `StepSet:`, and each step
 keyword followed by one space. Gherkin reads a line it does not know as the
-description above it, so `scenario:` in lower case, `Scenario :`,
-`Scenario  Outline:` with two spaces, `Scenario Name` with no colon, `场景：`
-with a full-width colon, `场景1:` numbered before its colon (write `场景: 1 ...`),
-a tag typed with a full-width `＠`, a tab or an invisible character after
-`Given` or inside it, two spaces inside a keyword of several words (`Gegeben
-sei`), or `stepset` would drop the scenario or the step from the run without a
-word, even with a single step or `*` steps under the header. Saffron refuses
-such a file instead, naming the line, with each invisible character shown as
-its escape (`\u200B`). A header a letter or two off (`Senario: Buy`) is
-refused with the keyword meant. Write headers and steps with no Markdown
-around them, and headers with a plain colon: `**Scenario:** Buy`, `##
-Scenario: Buy`, `Scenario; Buy`, and `- Given a cart` under any of them are
-refused. A header in other words (`Test case: Buy`) over a single step is only
-warned of, as it may be a note, and so is `## Scenario: Buy` among a block's
-own steps: read what the run warns of, and start the line with `Scenario:`,
-or, for a note, end the first with a full stop and start the second with one
-`#`. Some are neither refused nor warned of, as they look like prose (`Test
-case: Buy` over `*` steps, or ending in a full stop): check that the run lists
-every scenario. A Background with steps needs a scenario in its file; StepSets
-and a Fixture do not count. Number a header after its colon (`Scenario: 1
-Buy`, `Fixture: 1 Signed in`). Under a numbered label (`Scenario 1: ...`)
-write a list with `-`, not `*`. Prose stays prose: a description line may
-start with "When" or "and", and `* item` bullets may follow a line like
-`Example usage:` in a Feature's description. In a scenario's own description,
-start a list with `-`: a `*` line there is a step. Start no description line
-with a word one slip from Given, When or Then (`Teen accounts ...`), and no
-two lines of a Feature's description with step keywords. In Chinese and
-Japanese, write no label with a full-width colon (`背景：...`) in a description
-that has a line starting with a step keyword (`当前...` starts with `当`).
+description above it, so `scenario:` in lower case, `Scenario :`, `Scenario
+Outline:` with two spaces, `Scenario Name` with no colon, `场景：` with a
+full-width colon, `场景1:` numbered before its colon (write `场景: 1 ...`), a tag
+typed with a full-width `＠`, a tab or an invisible character after `Given` or
+inside it, two spaces inside a keyword of several words (`Gegeben sei`), or
+`stepset` would drop the scenario or the step from the run without a word,
+even with a single step or `*` steps under the header. Saffron refuses such a
+file instead, naming the line, with each invisible character shown as its
+escape (`\u200B`). A header a letter or two off (`Senario: Buy`) is refused
+with the keyword meant. Write headers and steps with no Markdown around them,
+and headers with a plain colon: `**Scenario:** Buy`, `## Scenario: Buy`,
+`Scenario; Buy`, and `- Given a cart` under any of them are refused. So is `-
+Given a cart`, or `- [ ] Given a cart`, right under `Background:`. An item
+there that reads as a sentence is only warned of, and does not run: take out
+its list mark and any Markdown. Under a `Scenario:`, `StepSet:` or `Fixture:`,
+a list above the first plain step is dropped without a word, and a scenario
+with no other step is red, as it "has no steps": never write steps as a list,
+or with Markdown. A header in other words (`Test case: Buy`) over a single
+step is only warned of, as it may be a note, and so is `## Scenario: Buy`
+among a block's own steps: read what the run warns of, and start the line with
+`Scenario:`, or, for a note, end the first with a full stop and start the
+second with one `#`. Some are neither refused nor warned of, as they look like
+prose (`Test case: Buy` over `*` steps, or ending in a full stop): check that
+the run lists every scenario. A Background with steps needs a scenario in its
+file; StepSets and a Fixture do not count. Write one Background per feature or
+Rule, before its scenarios: a second one is refused, and one under a scenario
+with no steps runs in that scenario alone, which the run warns of only where
+the header is bare, with no name and no other words under it. Number a header
+after its colon (`Scenario: 1 Buy`, `Fixture: 1 Signed in`). Under a numbered
+label (`Scenario 1: ...`) write a list with `-`, not `*`. Prose stays prose: a
+description line may start with "When" or "and", and `* item` bullets may
+follow a line like `Example usage:` in a Feature's description. In a
+scenario's own description, start a list with `-`: a `*` line there is a step.
+Start no description line with a word one slip from Given, When or Then (`Teen
+accounts ...`), and no two lines of a Feature's description with step
+keywords. In Chinese and Japanese, write no label with a full-width colon
+(`背景：...`) in a description that has a line starting with a step keyword
+(`当前...` starts with `当`).
 
 `And`/`But` inherit action-vs-assertion from the preceding step. The
 trailing block of assertions is always strict; under the opt-in
@@ -312,6 +321,16 @@ tabs are followed automatically. A download is waited for and kept with
 the run's artifacts, and a `Then` step can check the file's text (UTF-8
 text up to 5 MB); write a date in it as a `{date+N:FORMAT}` token, never
 as today's value.
+
+A red that says an iframe `has not loaded` means the check could not look
+inside it. In Chromium and WebKit an iframe with `loading="lazy"` that is
+out of view holds up a "not shown" check, a message watched for, and a
+"shown" check whose text is not on the page at its first look. Bring it
+into view in an earlier step. A browser recording holds no scrolling, so
+"I scroll to the adverts" may record nothing: name an action on something
+beside the iframe (`When I hover over the page footer`), which scrolls to
+it on every replay. An iframe whose server never answers has no such way
+out: fix the app or the test environment.
 
 ## Tabs (plain prose, no keyword)
 

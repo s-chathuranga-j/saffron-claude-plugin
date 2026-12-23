@@ -3,14 +3,14 @@ name: saffron
 description: Create, translate, or edit Saffron test scenarios in .saffron or .feature files, browser UI tests, HTTP API tests (@api) and native app tests (@mobile, preview) alike, including validating their recordings and replay. Use when asked to author or fix these test files in a Saffron project. Do not activate for ordinary application development, generic Cucumber projects, or requests only to run existing tests, inspect reports, review proposals, or configure Saffron.
 license: Saffron Free Use License v1.1, which lets you edit and share this skill (see the saffron-ai package LICENSE)
 metadata:
-  saffron-ai: "1.7.4"
+  saffron-ai: "1.7.5"
   author: saffron-ai
   homepage: https://saffron-ai.io
 ---
 
 # Saffron
 
-This skill describes saffron-ai 1.7.4 (see the compatibility page: https://saffron-ai.io/docs/compatibility).
+This skill describes saffron-ai 1.7.5 (see the compatibility page: https://saffron-ai.io/docs/compatibility).
 
 Apply this workflow only when asked to create, translate, or edit Saffron
 scenarios in `.saffron` or `.feature` files. A Saffron mention or an
@@ -467,6 +467,20 @@ A STALE proposal belongs to an older scenario or recording: run the
 scenario again for a fresh one. Keep accepted `.saffron/cache/` files
 with the test; ignore `.saffron/reports/`.
 
+A red that says a heal "was refused before" started no agent session: on
+this machine the agent already gave up on this failure, or its repair was
+refused. Running it again as it is stays red at no cost. Read the reason
+it gives, then fix the app, or change the step and record it again. The
+heal is tried again by itself once the recording, the step, the page (more
+than its numbers) or the row's values change, and a step the agent gave up
+on also when another model is asked for (`--heal-model`). Only when the
+reason no longer holds, delete `.saffron/reports/refused-heals.json` to
+try the same heal again. `--rerecord` pays for a new recording: use it
+when the recording is wrong, never to get past a broken app. A step the
+agent gave up on in an `@api` or `@mobile` scenario, on a page with an
+iframe, or after it had acted on the page is not remembered and costs a
+session on every run: use `--no-agent` until it is fixed.
+
 For outlines, check every affected Examples row with `--no-agent`, not
 only the row used to record. Quote the row's expected value in `Then`
 (e.g. `Then I should see "<message>"`) so the recording keeps the parameter.
@@ -552,6 +566,7 @@ Use Saffron itself first: `{date...}` tokens (ranges and locales included), capt
 | SQL or a JSON command written in a step | Say what should be stored, in plain words; the recording agent writes the query for the project's database |
 | `scenario:` in lower case, `Scenario :`, or a tab after a step keyword | Spell headers and keywords exactly: Saffron refuses the file, where Gherkin would drop the scenario silently |
 | `When StepSet Login` | A call is a line of its own: `StepSet Login` |
+| Steps as a list or in Markdown (`- Given a cart`, `- [ ] Given a cart`, `**Given** a cart`), under `Background:` too | Plain lines that start with the keyword: Saffron refuses some of these, warns of some and drops the others without a word |
 | `--filter "@smoke && !@wip"` | `--filter "@smoke and not @wip"`: the operators are the words |
 
 ## References
