@@ -23,6 +23,10 @@ One plugin gives Claude Code everything it needs to write and maintain
   native app tests on a simulator or emulator (`@mobile`, preview),
   accessibility checks in Saffron's own words (beta), the run → review →
   accept workflow, and reviewing a heal made in CI.
+- **Saffron Planner** (the `saffron-planner` skill and its two agents): ask
+  "Here is the ticket CART-1. Explore the cart page and plan the test
+  cases", or start it with `/saffron:saffron-planner`. It reads the ticket,
+  explores the running app and writes a test plan for you to approve.
 
 ## Install
 
@@ -45,8 +49,10 @@ codex plugin marketplace add s-chathuranga-j/saffron-claude-plugin
 codex plugin add saffron@saffron
 ```
 
-Codex gets the MCP server and the skill; its plugins have no language
-server slot.
+Codex gets the MCP server and the skills; its plugins have no language
+server slot and carry no agents. For Saffron Planner run
+`npx saffron init --no-mcp --agents agents` in the project, which installs
+its two agents.
 
 ## Requirements and data handling
 

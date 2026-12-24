@@ -3,14 +3,14 @@ name: saffron
 description: Create, translate, or edit Saffron test scenarios in .saffron or .feature files, browser UI tests, HTTP API tests (@api) and native app tests (@mobile, preview) alike, including validating their recordings and replay. Use when asked to author or fix these test files in a Saffron project. Do not activate for ordinary application development, generic Cucumber projects, or requests only to run existing tests, inspect reports, review proposals, or configure Saffron.
 license: Saffron Free Use License v1.1, which lets you edit and share this skill (see the saffron-ai package LICENSE)
 metadata:
-  saffron-ai: "1.8.0"
+  saffron-ai: "1.8.1"
   author: saffron-ai
   homepage: https://saffron-ai.io
 ---
 
 # Saffron
 
-This skill describes saffron-ai 1.8.0 (see the compatibility page: https://saffron-ai.io/docs/compatibility).
+This skill describes saffron-ai 1.8.1 (see the compatibility page: https://saffron-ai.io/docs/compatibility).
 
 Apply this workflow only when asked to create, translate, or edit Saffron
 scenarios in `.saffron` or `.feature` files. A Saffron mention or an
@@ -164,11 +164,35 @@ count never change.
 
 0. **From a test plan.** When `test-plans/<area>.md` exists (written by the
    `saffron-planner` agent, which tried each flow in the app with full
-   access and lists the data it created), write only the scenarios a
-   person approved,
-   each with its oracle: a `requirement <KEY>` scenario carries `@<KEY>`
+   access and lists the data it created), write only the scenarios whose
+   `Approved:` line says yes. A person approves: change that line only on
+   the scenarios they name to you, never on your own judgment.
+   `saffron plan <area>` lists the approved ones and those with a test
+   already. Name each scenario with its title in the plan, without the
+   number, and put the two comments `saffron plan <area>` shows for it
+   (`# Plan: ...` and `# Oracle: ...`) right above it, above its tags: they
+   link the test to the plan. One it calls written from an earlier version
+   says what the plan said before: change the test to the scenario as it
+   is now approved, then its `# Plan:` line.
+   Assert its oracle: a `requirement <KEY>` scenario carries `@<KEY>`
    and asserts what that requirement states; an `observed` one asserts what
-   the app does today. Questions in the plan are never scenarios.
+   the app does today, and an `answer "..."` one what a person decided.
+   Questions in the plan are never scenarios: one with an `Answer:` line
+   becomes a scenario when `saffron-planner` runs again, and is approved
+   there like any other.
+   **Offer to put an answer on its ticket.** `saffron-planner` ends its
+   report with a question to the person when an answer of theirs decided a
+   scenario, its question names a ticket and it is not posted: put that
+   question to them, with the exact text of each comment. Never answer it
+   yourself, and never leave it out. Post only on a clear yes, through the
+   tracker's connector you have: one comment on that ticket and nothing
+   else, no field, status or description. Then add under the answer
+   `  - Posted: <KEY> <date>`, or `  - Posted: no` when they declined, so
+   nobody is asked again. With no connector, give them the text to paste.
+   Offer no other answer (one that decides nothing, such as "ask Ann", or
+   that a requirement contradicts), and never what no person answered: an
+   `observed` scenario, approved or not, says what the app does, not what
+   it should do.
 1. **Survey once.** Read the relevant scenarios and project config, then
    `saffron status --json` (or `project_status`). Search the vocabulary
    with `saffron steps "<words>"` / `search_steps` and check `list_step_sets`.
