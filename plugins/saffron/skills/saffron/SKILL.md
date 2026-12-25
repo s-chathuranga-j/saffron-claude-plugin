@@ -3,14 +3,14 @@ name: saffron
 description: Create, translate, or edit Saffron test scenarios in .saffron or .feature files, browser UI tests, HTTP API tests (@api) and native app tests (@mobile, preview) alike, including validating their recordings and replay. Use when asked to author or fix these test files in a Saffron project. Do not activate for ordinary application development, generic Cucumber projects, or requests only to run existing tests, inspect reports, review proposals, or configure Saffron.
 license: Saffron Free Use License v1.1, which lets you edit and share this skill (see the saffron-ai package LICENSE)
 metadata:
-  saffron-ai: "1.8.1"
+  saffron-ai: "1.8.2"
   author: saffron-ai
   homepage: https://saffron-ai.io
 ---
 
 # Saffron
 
-This skill describes saffron-ai 1.8.1 (see the compatibility page: https://saffron-ai.io/docs/compatibility).
+This skill describes saffron-ai 1.8.2 (see the compatibility page: https://saffron-ai.io/docs/compatibility).
 
 Apply this workflow only when asked to create, translate, or edit Saffron
 scenarios in `.saffron` or `.feature` files. A Saffron mention or an
@@ -166,14 +166,17 @@ count never change.
    `saffron-planner` agent, which tried each flow in the app with full
    access and lists the data it created), write only the scenarios whose
    `Approved:` line says yes. A person approves: change that line only on
-   the scenarios they name to you, never on your own judgment.
+   the scenarios they name to you, never on your own judgment. Where the
+   plan's Overview says the app does not meet one yet, say so before you
+   write it: it cannot be recorded until the app does, and every run with
+   the agent pays for another try.
    `saffron plan <area>` lists the approved ones and those with a test
    already. Name each scenario with its title in the plan, without the
    number, and put the two comments `saffron plan <area>` shows for it
    (`# Plan: ...` and `# Oracle: ...`) right above it, above its tags: they
    link the test to the plan. One it calls written from an earlier version
    says what the plan said before: change the test to the scenario as it
-   is now approved, then its `# Plan:` line.
+   is now approved, then both comments to the two shown.
    Assert its oracle: a `requirement <KEY>` scenario carries `@<KEY>`
    and asserts what that requirement states; an `observed` one asserts what
    the app does today, and an `answer "..."` one what a person decided.
@@ -259,8 +262,9 @@ count never change.
    any scenarios or prerequisites not checked. If acceptance is reserved
    for someone else or execution is unavailable/excluded, deliver the
    draft or pending proposals and name the unfinished validation. Keep
-   feature files, shared data, and accepted caches together for review;
-   commit only when the task or project workflow calls for it.
+   feature files, the test plan they came from, shared data, and accepted
+   caches together for review; commit only when the task or project
+   workflow calls for it.
 
 ## Writing steps that record reliably
 
@@ -359,8 +363,10 @@ text. See [syntax.md](references/syntax.md#a-complete-file) for a full file.
 
 `saffron author` drafts from supplied requirements and vocabulary without
 browser inspection. Include observed labels, waits, prerequisites, and
-expected behavior in its input. Its output must still go through steps
-5 to 7 above before it is described as a working test.
+expected behavior in its input. Given `test-plans/<area>.md`, it writes
+only the approved scenarios that have no test yet, with their comments and
+tags. Its output must still go through steps 5 to 7 above before it is
+described as a working test.
 
 ## Several people in one scenario: `As "name"`
 

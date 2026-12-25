@@ -1,6 +1,6 @@
 {
   "name": "saffron",
-  "description": "Saffron, the end-to-end test runner for tests written in plain language: language server, MCP server and agent skill for Claude Code.",
+  "description": "Saffron, the end-to-end test runner for tests written in plain language: language server, MCP server, agent skill and Saffron Planner for Claude Code.",
   "owner": {
     "name": "Chathuranga Jayasinghe",
     "email": "genius.chathuranga@gmail.com"
@@ -9,8 +9,8 @@
     {
       "name": "saffron",
       "source": "./plugins/saffron",
-      "description": "End-to-end tests in plain language, browser UI, HTTP API, database, accessibility (beta) and native apps (preview), recorded once by AI and replayed at zero tokens: language server, MCP tools and agent skill.",
-      "version": "1.8.1",
+      "description": "End-to-end tests in plain language, browser UI, HTTP API, database, accessibility (beta) and native apps (preview), recorded once by AI and replayed at zero tokens: language server, MCP tools, agent skill and Saffron Planner, which writes a test plan from a ticket or a page.",
+      "version": "1.8.2",
       "category": "testing",
       "keywords": [
         "saffron",

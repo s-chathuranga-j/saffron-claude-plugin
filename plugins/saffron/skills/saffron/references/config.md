@@ -5,6 +5,7 @@
 ```
 your-project/
   features/               .feature and .saffron files
+  test-plans/             test plans: what a person approved and answered → commit
   saffron.config.json
   .saffron/
     cache/                committed replay caches      → commit
@@ -14,6 +15,8 @@ your-project/
     reports/              latest.html / latest.json    → git-ignore
     artifacts/            screenshots and traces (latest run)  → git-ignore
     ci/                   CI runs viewed without importing     → ignored by its own .gitignore
+    context/              the planner's notes from tickets     → git-ignore
+    plan-shots/           the planner's pictures of the app    → git-ignore
 ```
 
 ## `saffron.config.json`
@@ -57,11 +60,11 @@ your-project/
 | `assertionPolicy` | `strict` (default) or `adaptable-mid`; the final assertion block is always strict |
 | `verifyProposals` | Proof-replay every recording zero-AI before filing (default true) |
 | `reuseSteps` | Seed new recordings from existing step recordings (default true), within one medium: an `@api` recording never seeds a browser step, nor the reverse, and a platform only its own |
-| `snapshotMode` | `none` (default, ~60% fewer AI calls) or `full` for highly dynamic pages |
+| `snapshotMode` | `none` (default, ~60% fewer AI calls) or `full` for highly dynamic pages: the agent is then also shown what each click, or text sent with Enter, changed (not with a trace on, several people or several open tabs) |
 | `setup` / `teardown` | shell command or list, run once before / after the run in the project root (seed and clean test data). Failed setup: exit 2, nothing runs. Teardown always runs. They receive `SAFFRON_BASE_URL` and `SAFFRON_ENV`. `--no-hooks` skips them; `hookTimeoutMs` (default 300000) bounds each. A hook's output goes through Saffron and it sees no terminal: send a background process's output to a file (`server > server.log 2>&1 &`) |
 | `reset` | shell command or list run before each fresh execution a recording or a proof opens (never before an ordinary replay), so a scenario that writes data starts each attempt from the same state; gets `SAFFRON_SCENARIO`, `SAFFRON_FEATURE` and `SAFFRON_RESET_FOR` (`recording` or `proof`). With it, recordings run one at a time |
 | `capabilities` | What this environment lacks, by name: `{ "issuer-redirect": false }`. A scenario tagged `@requires:issuer-redirect` is red there, blocked by the environment, never recorded or healed around it |
-| `requirementTag` | Regular expression for the tags that name a requirement (default matches `@REQ-12`, `@WA-TC1`): what `saffron coverage` maps |
+| `requirementTag` | Regular expression for the tags that name a requirement (default matches `@REQ-12`, `@WA-TC1`): what `saffron coverage` maps, and the requirement keys a test plan may name |
 | `stabilityProofs` / `rowProofs` | Extra proof replays of a new recording, 0 to 10 (default 0; a failure holds it as `unstable recording:`) / how many other Outline rows a recording is proved on before filing (default every row) |
 | `maxCostUsd` / `maxAgentMinutes` / `maxSessionMinutes` | Budgets: start no new agent session once the run's AI cost or time reaches the limit (the rest is red, blocked by the budget) / end one session that has gone on that long. A session with no price (a provider that reports none, a session stopped before it finished) is not counted: the totals say "plus N sessions with no price reported" (`unpricedSessions`), so limit time too; a stopped session whose provider reports tokens only at the end adds "tokens incomplete for N stopped sessions" (`tokensIncompleteSessions`). Also `--max-cost`, `--max-agent-minutes`, `--max-session-minutes` |
 | `env` | Data environment: lays `data/<file>.<env>.json` over `data/<file>.json`; `SAFFRON_ENV`, then `--env`, win over it |
@@ -102,11 +105,13 @@ your-project/
 | `saffron a11y [--check] [--json]` | The accessibility problems the last run found, each with its element, its place and the fix. `--check`: exit 1 on a new one, 2 when not everything was looked at. `accept` and `prune` change the list of known ones and are a person's to run |
 | `saffron status [--json]` | Project overview: files and scenarios with cache state, tags, pending proposals, last run, history, vocabulary health, effective config |
 | `saffron steps [search] [--json] [--snippets]` | The step vocabulary with recorded/divergent/unrecorded badges |
-| `saffron author <prose-file> [--provider p]` | Draft a `.saffron` file from plain-paragraph requirements using the project vocabulary |
+| `saffron plan [area] [--json]` | The test plans in `test-plans/`: each scenario, whether a person approved it, its oracle, its test and whether that is recorded, and the two comments to put above a test. No AI, no run. Exit 2 for an area with no plan |
+| `saffron author <prose-file> [-o file] [--provider p] [--model m]` | Draft a `.saffron` file (one AI call, no browser) from plain-paragraph requirements, or from the approved scenarios of a test plan (`test-plans/<area>.md`) that have no test yet, in the project's vocabulary. Exit 2 when the plan has none approved or cannot be read, 1 when the output file exists or the draft does not parse (kept as `<name>.saffron.draft` with the reason) |
 | `saffron login [provider]` | Check that a provider can record and heal here and list what is missing; `saffron login cursor` also runs Cursor's one-time sign-in, `saffron login antigravity` also allows Saffron's tools in agy |
-| `saffron mcp` / `saffron lsp` | MCP tools (`search_steps`, `list_step_sets`, `project_status`, `run_plan`, `api_contract`, `verify`) for AI assistants / language server for editors |
+| `saffron mcp` / `saffron lsp` | MCP tools for AI assistants (`search_steps`, `list_step_sets`, `project_status`, `run_plan`, `api_contract`, `verify`, and Saffron Planner's `explore_*`, a browser that submits forms for real, and `save_test_plan`) / language server for editors |
+| `saffron ui [--port n] [--no-open]` | Run and review in a local page, for people, not agents |
 | `saffron api pin <source> [--out file] [--service name]` | Pin the API contract: fetch an OpenAPI 3 document from a Swagger UI page, a document URL or a file, and write it as JSON (default `api/openapi.json`, or `api/<name>.json` with `--service`). Add it to the config as `api.contract`, or as `api.services.<name>.contract` |
-| `saffron init [--examples] [--agents list] [--mobile]` | Install this skill into the project's agent directories, register MCP, add an AGENTS.md block, scaffold config; `--examples` adds the Saucedemo example suite; `--mobile` adds the `mobile` block, an `@mobile` example and Mobile MCP |
+| `saffron init [--examples] [--agents list] [--mobile] [--no-planner]` | Install this skill and Saffron Planner (its skill and two agents; `--no-planner` leaves them out) into the project's agent directories, register MCP, add an AGENTS.md block, scaffold config; `--examples` adds the Saucedemo example suite; `--mobile` adds the `mobile` block, an `@mobile` example and Mobile MCP |
 | `saffron report [--merge [paths]] \| --run <id> [--provider p] [--allow-fork] [--max-download MB] [--json \| --panel]` | Open the latest HTML report; `--merge` combines a complete set of shard reports into `latest.json`, `latest.html` and one history line; every shard must have run the same suite against the same base URL and APIs, in the same browser, with the same `--env`, `--device` and `--viewport` (exit 2 otherwise: merge one environment at a time); a CI run's iOS and Android jobs merge into one run, each platform's shards complete on their own, a browser or API scenario both ran counted once and red when either was; it exits as run does: 2 when a shard's `setup` failed, else 1 on a red (or a pending review with `strict` on), else 2 when a shard's `teardown` failed. `--run` views a CI run's results without importing: downloaded once into `.saffron/ci/` (newest 10 runs and 1 GB unless `ci.cacheRuns` and `ci.cacheMB` say otherwise), checked like an import, proposals judged importable or not with the reason, nothing filed. No bundle exits 0 with `reasonKind` `running`, `expired` or `none`; over `--max-download` exits 2 with `kind: "too-large"` and `sizeBytes`. `saffron import --run` reuses the download. `--panel` prints the run's results as the one HTML page the editors' CI results panel shows |
 | `saffron dashboard [--stdout] [--no-open]` | The suite's quality from the run history (failing and for how long, flaky, repeatedly healed, never run, slowest, trends, per tag); writes and opens `.saffron/reports/dashboard.html`, `--stdout` prints it |
 | `saffron export [-o file] [--branch name [--base branch]] [--report-only]` | Pack the pending proposals, the run's report, screenshots and traces into one bundle (default `.saffron/reports/saffron-bundle.zip`). `--report-only` writes a summary instead (report and screenshots only, `saffron-summary.zip`): upload it as a `saffron-summary*` artifact on every run so any run's results can be viewed; a run that left only summaries has nothing to import. In CI write it with `--out <file outside .saffron>` and upload that file as an artifact (`upload-artifact` skips hidden folders). `--branch` also pushes the proposals as a new branch and opens a draft pull request (GitHub through `gh`, Azure DevOps through `az`); exit 1 only when the branch is pushed but the pull request could not be opened |
@@ -139,9 +144,9 @@ Antigravity and Cursor report tokens only.
 
 The VS Code extension and the JetBrains plugin add right-click Run on
 `.saffron` files, a Saffron panel (feature files, tags, proposals to
-accept or reject, vocabulary health, config) and the report as an
-in-editor dashboard, all reading `saffron status --json`. Nothing there
-is required for agents; the CLI is the same surface.
+accept or reject, vocabulary health, config), which reads `saffron status
+--json`, and the suite's quality dashboard in the editor. Nothing there is
+required for agents; the CLI is the same surface.
 
 ## Recommended CI
 

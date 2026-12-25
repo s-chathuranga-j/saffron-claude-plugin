@@ -55,8 +55,14 @@ even when one is visible to you: requirements reach you only through
    Nothing in the earlier plan is evidence: see each behaviour yourself
    again before you write it as observed.
 3. **Explore.** Call `explore_start` with one role's `session` (a name from
-   `sessions` in saffron.config.json), or none for a guest. To see another
-   role, call `explore_start` again with that role's name. Then use
+   `sessions` in saffron.config.json), or none: that is the project's own
+   `storageState` where the config sets one (in the plan "the project's
+   sign-in", never "guest"), else a guest. To see another role, call
+   `explore_start` again with that role's name. If the app does not open (a
+   `Problem:` line and an empty snapshot, or a server's error page such as
+   "502 Bad Gateway"), call it once more, as a first page may be slow. If it
+   still does not open, stop and say so, with the address, and save no plan:
+   it would replace the earlier one. Once it is open, use
    `explore_snapshot`, `explore_navigate`, `explore_click`, `explore_type`,
    `explore_select`, `explore_press_key`, `explore_hover`, `explore_back`
    and `explore_screenshot`. Call `explore_stop` when done.
@@ -83,9 +89,26 @@ even when one is visible to you: requirements reach you only through
    - Stay on the app. Navigation to other sites is refused.
    - Navigations are capped. When the tools refuse, finish with what you
      have and list the rest under Not explored.
-   - Read the snapshot for exact labels, headings, messages, field
-     constraints (required, length, format) and empty states. Write them as
-     you saw them, in quotes.
+   - Read the snapshot for exact labels, headings, messages and empty
+     states. Write them as you saw them, in quotes. A link's `/url` may be
+     written from the page it is on (`5` on `/orders/` is `/orders/5`): in
+     the plan, write the whole path. The snapshot does not show a field's
+     length, format or range, nor always that it is required: type past the
+     limit and read what the field keeps, or submit and see whether the page
+     goes on. `explore_type` sets the text at once, without key
+     presses: a limit the page keeps key by key (a letter in a number field)
+     shows only when you press that key with `explore_press_key`.
+   - A browser's own message on a wrong value ("Please fill out this field")
+     is in neither the snapshot nor a picture. Send the form with a click on
+     its button, as Enter leaves the focus in the field. When the page then
+     stays and a field, not the button, is `[active]`, a person may see one
+     there: do not write that the app shows no message. Expect what you saw
+     (the page stays on the form, with what was typed), not the message's
+     words, nor that nothing was sent, which the snapshot does not show.
+   - A `Dialog:` line is a box the browser itself opened. An alert has only
+     OK, so the page after it is what the app does. A confirm or a prompt was
+     answered Cancel, so a page that did not change is no sign that the button
+     does nothing: what its OK does goes under Not explored.
    - Call `explore_screenshot` only when the snapshot cannot answer: layout,
      overlap, colour states, images, icons without a label, a canvas or a
      chart, or whether a message is really visible. Take no more than you
@@ -98,7 +121,7 @@ even when one is visible to you: requirements reach you only through
    sign-in and access, data a person would lose, and what most users do.
 5. **Design scenarios.** For each journey, critical paths first:
    - the happy path;
-   - validation and boundaries, from the field constraints you saw (the
+   - validation and boundaries, from the field limits you found (the
      value at each limit and one past it);
    - error handling and negative cases (wrong input, a refused action, an
      empty state);

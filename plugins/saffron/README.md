@@ -15,7 +15,9 @@ One plugin gives Claude Code everything it needs to write and maintain
   wordings, knows what is cached, pending review and tagged, sees what a
   run would record before it spends anything, writes API steps for the
   operations your pinned OpenAPI contract has, and verifies its own
-  changes at zero AI against your reviewed coverage map.
+  changes at zero AI against your reviewed coverage map. It also gives
+  Saffron Planner its browser (`explore_*`) and saves its plans
+  (`save_test_plan`).
 - **The Saffron agent skill**: reuse the vocabulary, keep `Then` steps
   sacred, secrets as `{env:VAR}` and shared values as `{data:...}`,
   StepSets, several people in one scenario (`As "buyer"`), API tests
@@ -26,7 +28,9 @@ One plugin gives Claude Code everything it needs to write and maintain
 - **Saffron Planner** (the `saffron-planner` skill and its two agents): ask
   "Here is the ticket CART-1. Explore the cart page and plan the test
   cases", or start it with `/saffron:saffron-planner`. It reads the ticket,
-  explores the running app and writes a test plan for you to approve.
+  explores the running app and writes a test plan for you to approve. It
+  submits forms for real, so point it only at dev, test or staging, never
+  production.
 
 ## Install
 
@@ -35,12 +39,18 @@ One plugin gives Claude Code everything it needs to write and maintain
 /plugin install saffron@saffron
 ```
 
+To update it, open `/plugin`, Marketplaces, saffron and choose Update
+marketplace, then start a new session. Claude Code does this by itself
+only when you turn on auto-update there.
+
 The language server and MCP server run `saffron-ai` through `npx`,
 pinned to the version this plugin was built from; the first start
-downloads it. Recording and healing need the project's AI provider
-signed in as usual (`npx saffron run`); the plugin itself needs nothing.
-In a project that uses the plugin, run `npx saffron init --no-mcp --agents agents`
-so neither the MCP server nor the Saffron skill is installed twice.
+downloads it. The plugin itself needs no sign-in. The `npx saffron`
+commands below need the package in the project
+(`npm install --save-dev saffron-ai`), and recording and healing need the
+project's AI provider signed in as usual (`npx saffron run`). In a project
+that uses the plugin, run `npx saffron init --no-mcp --agents agents` so
+neither the MCP server nor the skills and agents are installed twice.
 
 ### Codex
 
@@ -52,18 +62,38 @@ codex plugin add saffron@saffron
 Codex gets the MCP server and the skills; its plugins have no language
 server slot and carry no agents. For Saffron Planner run
 `npx saffron init --no-mcp --agents agents` in the project, which installs
-its two agents.
+its two agents, then trust the project and start a new session. Codex then
+lists each skill twice, as `saffron` and `saffron:saffron`; either works.
 
 ## Requirements and data handling
 
-Requires Node.js 22.12 or later. The first server start downloads the
+Requires Node.js 22.12 or later. Saffron Planner explores your app in
+Playwright's Chromium: install it once with
+`npx -y -p saffron-ai@1.8.2 playwright install chromium`, which takes the
+build this plugin's server uses. In a project with another version of
+Playwright of its own, run the command `explore_start` gives instead. The
+first server start downloads the
 pinned Saffron package from npm. The MCP server reads the current
 project's scenario files, vocabulary, configuration, cache and report
 metadata. These can contain personal data supplied by the project.
 The MCP tools do not record tests or send project data to a hosted
-Saffron service. One tool, `verify`, replays scenarios against the app
-under test with no AI, as `saffron run --no-agent` does, and so runs the
-project's `setup` and `teardown` commands.
+Saffron service.
+
+Two kinds of tool use the app under test, neither with AI of its own:
+
+- `verify` replays scenarios against it, as `saffron run --no-agent` does,
+  and so runs the project's `setup` and `teardown` commands.
+- The `explore_*` tools, which Saffron Planner uses, open it in headless
+  Chromium on your machine with full access: a form they submit changes
+  data there. Point `baseURL` only at dev, test or staging, never
+  production, or set `explore.readOnly`. What they show, page text and
+  pictures, is read by your coding agent's model, with password fields and
+  the project's secrets masked
+  ([the guide](https://saffron-ai.io/docs/planner-agent) lists the limits).
+
+The `saffron-requirements` agent reads the tickets, pages and designs you
+name for a plan through your coding agent's own connections, so its model
+reads them too.
 
 The authoring skill can run Saffron to record or heal tests. Those runs
 require Playwright browsers and a configured AI provider, and can send
@@ -72,10 +102,11 @@ client: Claude, Codex, Cursor or Antigravity, depending on project
 configuration. AI usage is charged to your own account. Cached replay
 uses no AI calls. Treat test inputs and browser content accordingly.
 
-Saffron stores recordings, proposals and reports on your machine under
-`.saffron/` until you delete them. Use `{env:VAR}` for secrets in scenario
-files. Saffron does not operate a hosted data store for this plugin;
-your AI provider's retention terms apply to data it receives.
+Saffron stores recordings, proposals, reports, the planner's notes from
+your tickets and its pictures on your machine under `.saffron/`, and test
+plans in `test-plans/`, until you delete them. Use `{env:VAR}` for secrets
+in scenario files. Saffron does not operate a hosted data store for this
+plugin; your AI provider's retention terms apply to data it receives.
 This developer tool is not intended specifically for users under 18.
 
 ## License

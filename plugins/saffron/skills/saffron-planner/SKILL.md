@@ -23,7 +23,8 @@ own instructions.
    short name, such as `cart`, and use it everywhere. Where `test-plans/`
    already has a plan for it, use that name: the new plan continues it. If
    they named neither a page nor requirements, ask which part of the app to
-   plan.
+   plan. The planner opens web pages only: for a native app or an API, say
+   so and stop.
 2. **Requirements named: run the `saffron-requirements` agent first**, with
    the area and exactly the items they named, and wait for it. Never open
    those items yourself. If they named only a ticket, tell it to choose the
@@ -33,20 +34,24 @@ own instructions.
    connect it, put the requirements in a file of the repository, or have the
    area planned without them.
    Nothing named: use the notes of an earlier run as they are. If they are
-   missing (they are git-ignored) and the area's plan has scenarios with
+   missing (they are not committed) and the area's plan has scenarios with
    `Oracle: requirement`, run the agent with the keys and links those lines
    name. Otherwise skip this step.
 3. **Run the `saffron-planner` agent** with the area, the page's address
    where you know it, and what else the person said (a role, what to leave
    out). Tell it nothing of what a ticket or a requirements file says, nor
-   that file's name. It submits forms for real on the app's `baseURL`: if
+   that file's name. Where your host would hand it this conversation, start
+   it without (on Codex, `fork_turns` set to `none`): it then knows only
+   what its task says. It submits forms for real on the app's `baseURL`: if
    that looks like production, do not run it. Say so, and ask for a dev,
    test or staging address, or for `explore.readOnly` in
    saffron.config.json.
 4. **Report** in a few lines: the plan's file, how many scenarios and what
    each stands on (a requirement, the person's answer, or observed), where
    the app does not do what a requirement or an answer says, the open
-   questions, and the data it created. When the planner's report ends with a
+   questions, the data it created, and what the planner says to tell the
+   person (an approval that no longer holds, words no longer in the plan).
+   When the planner's report ends with a
    question about posting an answer on a ticket, put that question to the
    person as step 0 of the `saffron` skill says, and post only on their yes.
    Change the plan only as the person tells you: approve the scenarios they
@@ -58,5 +63,7 @@ own instructions.
    them to be written, or run `npx saffron author test-plans/<area>.md`.
 
 If your host cannot run agents, or these two are not installed, say so and
-stop: do not plan by yourself, nor with a general agent. `npx saffron init`
-installs them (`--agents` names your host).
+stop: do not plan by yourself, nor with a general agent.
+`npx -y -p saffron-ai saffron init --agents <host>` installs them, with
+`agents` for Codex, or `claude`, `copilot` or `cursor`; then start a new
+session. Codex loads them only in a project it trusts.
