@@ -1,7 +1,7 @@
 {
   "name": "saffron",
-  "version": "1.8.3",
-  "description": "Write end-to-end tests in plain language with Saffron, for browser UI, HTTP APIs, database checks, accessibility checks (beta) and native apps (preview): an AI agent records each scenario once, every later run replays at zero tokens, and a broken replay heals live. Adds a language server for .saffron and .feature files (completion with recorded/divergent/unrecorded badges, StepSet and {env:VAR} navigation, hover, diagnostics), the saffron MCP server (search_steps, list_step_sets, project_status, run_plan, api_contract, verify, and the planner's browser: explore_* and save_test_plan), the Saffron agent skill, and Saffron Planner, which explores your app and writes a test plan you approve.",
+  "version": "1.8.4",
+  "description": "Write end-to-end tests in plain language with Saffron, for browser UI, HTTP APIs, database checks, accessibility checks (beta) and native apps (preview): an AI agent records each scenario once, every later run replays at zero tokens, and a broken replay heals live. Adds a language server for .saffron and .feature files (completion with recorded/divergent/unrecorded badges, StepSet and {env:VAR} navigation, hover, diagnostics), the saffron MCP server (search_steps, list_step_sets, project_status, run_plan, api_contract, verify, explain_failure, trace_page, and the planner's browser: explore_* and save_test_plan), the Saffron agent skill, and Saffron Planner, which explores your app and writes a test plan you approve.",
   "author": {
     "name": "Chathuranga Jayasinghe",
     "email": "genius.chathuranga@gmail.com"

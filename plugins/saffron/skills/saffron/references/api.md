@@ -198,6 +198,7 @@ check the step asks for.
 ```bash
 npx saffron run --filter @api                  # API scenarios alone: no browser needed
 npx saffron run features/customers-api.saffron:4 --no-agent
+npx saffron trace "A missing customer answers 404" --explain   # why it is red: its requests and their status
 npx saffron trace "A missing customer answers 404"   # the requests and responses, per step
 ```
 

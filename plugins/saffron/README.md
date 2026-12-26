@@ -11,11 +11,13 @@ One plugin gives Claude Code everything it needs to write and maintain
   with recorded / divergent / unrecorded badges, StepSet and `{env:VAR}`
   go-to-definition, and hover.
 - **MCP server** with `search_steps`, `list_step_sets`, `project_status`,
-  `run_plan`, `api_contract` and `verify`, so Claude reuses your recorded
+  `run_plan`, `api_contract`, `verify`, `explain_failure` and `trace_page`,
+  so Claude reuses your recorded
   wordings, knows what is cached, pending review and tagged, sees what a
   run would record before it spends anything, writes API steps for the
   operations your pinned OpenAPI contract has, and verifies its own
-  changes at zero AI against your reviewed coverage map. It also gives
+  changes at zero AI against your reviewed coverage map. When a scenario is
+  red, it reads what happened from the run already made. It also gives
   Saffron Planner its browser (`explore_*`) and saves its plans
   (`save_test_plan`).
 - **The Saffron agent skill**: reuse the vocabulary, keep `Then` steps
@@ -70,7 +72,7 @@ Saffron Planner has been tried live in Claude Code only so far.
 
 Requires Node.js 22.12 or later. Saffron Planner explores your app in
 Playwright's Chromium: install it once with
-`npx -y -p saffron-ai@1.8.3 playwright install chromium`, which takes the
+`npx -y -p saffron-ai@1.8.4 playwright install chromium`, which takes the
 build this plugin's server uses. In a project with another version of
 Playwright of its own, run the command `explore_start` gives instead. The
 first server start downloads the
@@ -79,6 +81,14 @@ project's scenario files, vocabulary, configuration, cache and report
 metadata. These can contain personal data supplied by the project.
 The MCP tools do not record tests or send project data to a hosted
 Saffron service.
+
+`explain_failure` and `trace_page` read the traces and requests of runs
+already made: the page's text, console lines, request addresses and errors.
+Your coding agent's model reads what they answer, with password fields and the
+project's secrets masked
+([the guide](https://saffron-ai.io/docs/execution-replay) lists the limits).
+Given a CI run's id, they download that run's results to your machine through
+your own `gh` or `az`.
 
 Two kinds of tool use the app under test, neither with AI of its own:
 

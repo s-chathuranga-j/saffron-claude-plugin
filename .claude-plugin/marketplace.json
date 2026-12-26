@@ -10,7 +10,7 @@
       "name": "saffron",
       "source": "./plugins/saffron",
       "description": "End-to-end tests in plain language, browser UI, HTTP API, database, accessibility (beta) and native apps (preview), recorded once by AI, replayed at zero tokens and healed live: language server, MCP tools, agent skill and Saffron Planner, which writes a test plan from a ticket or a page.",
-      "version": "1.8.3",
+      "version": "1.8.4",
       "category": "testing",
       "keywords": [
         "saffron",
