@@ -1,14 +1,14 @@
 {
   "name": "saffron",
-  "version": "1.8.2",
-  "description": "Write end-to-end tests in plain language with Saffron, for browser UI, HTTP APIs, database checks, accessibility checks (beta) and native apps (preview): an AI agent records each scenario once, every later run replays at zero tokens. Adds the saffron MCP server (search_steps, list_step_sets, project_status, run_plan, api_contract, verify, and the planner's browser: explore_* and save_test_plan) and the saffron and saffron-planner skills.",
+  "version": "1.8.3",
+  "description": "Write end-to-end tests in plain language with Saffron, for browser UI, HTTP APIs, database checks, accessibility checks (beta) and native apps (preview): an AI agent records each scenario once, every later run replays at zero tokens, and a broken replay heals live. Adds the saffron MCP server (search_steps, list_step_sets, project_status, run_plan, api_contract, verify, and the planner's browser: explore_* and save_test_plan) and the saffron and saffron-planner skills.",
   "author": {
     "name": "Chathuranga Jayasinghe",
     "email": "genius.chathuranga@gmail.com"
   },
   "homepage": "https://saffron-ai.io",
   "repository": "https://github.com/s-chathuranga-j/saffron-claude-plugin",
-  "license": "Saffron Free Use License v1.1",
+  "license": "Saffron Free Use License v1.2",
   "keywords": [
     "saffron",
     "gherkin",

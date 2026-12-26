@@ -171,32 +171,23 @@ is a StepSet each one invokes. It can seed the database with `db.writes`
 on: its rows stay until the run's scenarios are done. `saffron eject`
 writes it as a Playwright worker fixture.
 
-## What gets recorded, and what to check in `saffron diff`
+## What to check in `saffron diff`
 
-| Action | Holds |
-|---|---|
-| `request` | method, path, the named API it goes to (`service`, absent for the default), headers, the JSON body, the fields it keeps (`extract`: name to JSON Pointer, a segment spelling a column the step names written as `<column>`), and the status it expects |
-| `expectStatus` | the status of the latest response in that step's session, exact (`404`) or a class (`2xx`) |
-| `expectJson` | field checks by JSON Pointer, typed (`/months` equals `3` as a number) or present/absent; an entry of a list with `item` (`{"path": "/messages", "item": [{"path": "/name", "equals": "ann"}]}`), wherever it stands |
-| `expectSchema` | the latest response against the pinned contract: the operation's response schema, or a named component schema |
-| `request` with `group` | sent once per row of its step's table; `<row:column>` is a row's own cell, the first column names it |
-| `expectGroup` | the group's responses: every one, those answering `status`, or the `members` named; each holds `statuses`, `json`, `header` or the contract with its own row's values; `same` a field they all share, non-empty; `atLeast` how many must hold it |
+`saffron diff` says in words what each step sends, keeps and checks. Before
+accepting a proposal, look that:
 
-Before accepting a proposal, check that:
-
-- no id, token or timestamp from the recording run is written literally
-  in a path, header or body (a kept value reads `{captured:name}`);
-- a request to a named API carries `"service"` and a relative path, never
-  that API's host;
+- no id, token or timestamp of the recording run is written out in a path,
+  header or body (a kept value reads `{captured:name}`);
+- a request to a named API gives that API's name, never its host;
 - secrets read `{env:...}`, and values the step wrote keep their tokens;
-- every `Then` has a status, field or schema check that states the step,
-  and "should match the contract" became an `expectSchema`;
+- every `Then` has a check of the status, a field or the contract that says
+  what the step says;
 - an error case expects the status the step names;
-- an entry of a list is an `item` check, not a position (`/0/name`),
-  unless the step names the position ("the first order");
-- a group's request writes each row's own value as `<row:column>`, and a
-  `Then` about every response is an `expectGroup` with no `members` or
-  `atLeast` it does not state, never a check of one response.
+- an entry of a list is looked for anywhere in the list, not at a position
+  (`/0/name`), unless the step names the position ("the first order");
+- in a group, each request sends its own row's values (written
+  `<row:column>`), and a `Then` about
+  every response checks every response, never one.
 
 The agent verifies each check against the response before it records it,
 so a recorded check held at recording time; review whether it is the

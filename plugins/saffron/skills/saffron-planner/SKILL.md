@@ -2,7 +2,7 @@
 name: saffron-planner
 description: "Plans end-to-end tests for a page, a feature or a ticket with Saffron: reads the tickets or requirements named, explores the running app and writes a test plan, test-plans/<area>.md, for a person to review. Use it whenever asked what to test, or to plan, explore or find test cases, for a page, a feature or a ticket (a key or a link), before reading the ticket yourself, and to plan again after a person answered a plan's questions. Not for writing, recording or running tests."
 argument-hint: "[page or area] [tickets, pages or designs]"
-license: Saffron Free Use License v1.1, which lets you edit and share this skill (see the saffron-ai package LICENSE)
+license: Saffron Free Use License v1.2, which lets you edit and share this skill (see the saffron-ai package LICENSE)
 ---
 
 # Plan tests with Saffron

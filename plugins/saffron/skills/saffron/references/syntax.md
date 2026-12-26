@@ -77,7 +77,7 @@ One cache serves every row: `<param>` placeholders stay in the cache and
 resolve per row at replay. Two exceptions: a recording bound to its row
 (a row value it cannot write as `<param>`) refuses the other rows with
 guidance, and a row whose value needs it (a blank first row) records
-once more. See "A recording bound to its row" in HOW-TO-USE.
+once more. See [Test data](https://saffron-ai.io/docs/test-data).
 
 ```gherkin
 Scenario Outline: Failed login shows an error
@@ -106,12 +106,9 @@ One recording serves all of an Outline's rows, so give its Examples
 tables the same columns (or write an Outline per table): a row whose
 table lacks a column the recording reads is refused.
 
-A row value a step does not name as `<column>` binds the recording to
-its row, and the other rows are refused naming the column. A day counts
-as a row value in any form a cell gives it: `2026-11-20`, with
-a time (`2026-11-20 19:00`, `2026-11-20T19:00`) or a weekday (`Fri
-2026-11-20`), so rows on the same day at different hours are refused
-too: write `<column>` in every step that reads it.
+A row value that a step does not name as `<column>` ties the recording to
+its row, dates and times included. The other rows are then red, and the
+message names the column: write `<column>` in every step that reads it.
 
 ## Data tables
 
@@ -127,7 +124,7 @@ When I enter the following credentials
 
 **Wider = records** (header row + one row per record). Cells record as
 `<table:1:firstName>`, `<table:2:email>` (1-based rows). Editing any cell
-replays free; adding/removing rows or renaming headers re-records.
+replays at zero tokens; adding/removing rows or renaming headers re-records.
 
 ```gherkin
 When I add the following guests
@@ -138,7 +135,7 @@ When I add the following guests
 
 ## Doc strings
 
-Content records as `<docstring>`; rewording replays free. A later
+Content records as `<docstring>`; rewording replays at zero tokens. A later
 assertion on that content follows the edit too ("the saved note should
 be shown").
 
@@ -159,9 +156,7 @@ And I enter "{env:ADMIN_PASSWORD}" in the password field
 
 Resolved from the environment (or a git-ignored `.env`; real env wins) at
 replay. Caches, proposals, reports and history contain only the token;
-a missing variable fails fast by name. While recording, type the token
-itself (`browser_type text='{env:ADMIN_PASSWORD}'`): Saffron puts the
-value into the browser, and shows it back to you only as the token.
+a missing variable fails fast by name.
 
 ## Test data: `{data:...}`
 
@@ -235,17 +230,14 @@ is 9 digits.
 - A date written out (step text, table, doc string, `{data:...}`,
   `{env:...}`) is entered as written on every run. In an Outline, each
   Examples row's `{date+N}` cell, in any format, gives that row its own day.
-- Text assertions read only what the page shows: hidden text, hidden
-  options, hidden parts of an element and anything inside a frame the
-  page hides never satisfy them, nor a transparent element (`opacity: 0`,
-  `filter: opacity(0)`; a `display: contents` wrapper hides nothing)
-  or one placed outside the page (a screen-reader-only label, a drawer
-  moved off screen, `left: -9999px`). Content below the fold stays shown,
-  and so does text a stylesheet draws (`::after` content), for "not shown"
-  checks too.
-- A "should differ" check waits for a real value: `Order #undefined`,
-  `NaN`, `null` or `[object Object]` that the capture lacked is a value the
-  page failed to fill in, never a change.
+- A text check passes only on text the page shows, so "should be shown"
+  means visible. Hidden, fully transparent and off-screen text never counts,
+  such as a closed menu or a screen-reader-only label. Text further down the
+  page does count, and so does text drawn by the stylesheet, faded text and
+  text behind an open dialog. When a dialog may cover the page, check the
+  dialog too. The same holds for "not shown" checks.
+- A "should differ" check does not count a value the page failed to fill in,
+  such as `Order #undefined` or `NaN`, as a change.
 - Capture and compare displayed values instead of literals. A capture's
   name is letters, digits, `-` and `_` only (`before`, `booking-number`):
   a later step reads it as `{captured:name}`, and the recording tools
@@ -270,9 +262,8 @@ And I wait until the job status API reports "READY"
 Then the order request should have returned 201
 ```
 
-Recorded as URL-pattern + method + status (+ body pattern) matchers;
-waits are satisfied by responses from the triggering step onward, so
-"click and wait" never races. Prefer these over any fixed sleep.
+A wait also counts an answer that came while the click was still going, so
+"click and wait" is safe. Prefer it over any fixed wait.
 
 These watch the requests the page makes. A step that sends a request
 itself ("When I create a customer through the API") is an API step: see
@@ -286,20 +277,19 @@ And that response's JSON field "id" should be present
 And that response's JSON field "error" should be absent
 ```
 
-Record JSON fields with `saffron_assert kind=response json=[...]`, or with
-`saffron_wait_api json=[...]` for a wait. Each check has a JSON Pointer
-`path` (`/order/status`, `/items/0/sku`) and one of: `equals` as text,
-`exists` as true/false, `differs` (not this value; at an object or list,
-written as JSON), `pattern`, `min` and/or `max`, `count` (a list of exactly
-that many), `item` (an entry wherever it stands) or `every` (each entry; an
-empty list fails). Equality defaults to string; set `type` to number,
-boolean or null when the step expects that type. For null, use
-`equals="null", type="null"`. A null field is present, not absent.
-Preserve the step's Examples, data, env, unique and date tokens in expected
-values. Paths are kept as recorded and never follow an Examples row. Derive expectations from the scenario, never the observed response.
-All checks in an action apply to the response that satisfies its URL,
-method and status. Check it before the next browser interaction. These
-recordings require format version 5, which older runners refuse.
+A step can say that a field:
+
+- equals a value: name the type when it is not text ("the number 3",
+  "true", "null");
+- is present or absent (a null field is present), or is not a value;
+- matches a pattern, or is at least or at most a number;
+- is a list of a given size, a list that holds an entry wherever it
+  stands, or a list whose every entry passes a check (an empty list fails).
+
+Take the expected value from the requirement, never from the response you
+saw. Put the check right after the step that triggers the request, before
+the next action on the page. An `Examples` column can give an expected
+value, never the name of a field.
 
 ## Page furniture
 
@@ -344,9 +334,9 @@ And I close the preview tab
 When I open a new tab at the admin page
 ```
 
-Recorded as `switchTab` / `closeTab` / `newTab` with 0-based tab indexes
-in creation order; replay repeats them in order. Say which tab in the
-step ("the first tab", "the preview tab") so the recording is unambiguous.
+Replay opens, switches and closes the same tabs in the same order. Say which
+tab in the step ("the first tab", "the preview tab"), so that the recording
+is clear. In `saffron diff`, tabs are counted from 0.
 When the steps after the click keep working on the page clicked, the
 recording switches back to it, so replay runs them there, not on the new
 tab. A tab no step's action opened (a page timer, a popup long after its
@@ -417,7 +407,7 @@ Feature: Checkout
 
 StepSet: Complete guest information
     Given I am on the guest information page
-    When I enter guest name "Chathuranga"
+    When I enter guest name "Ann"
     And I click the continue button
     Then I am not on the guest information page
 
@@ -432,9 +422,9 @@ Scenario: Checkout happy path
 | Define | `StepSet: <name>` | Colon, like `Scenario:`; steps indented below |
 | Invoke | `StepSet <name>` | No colon; a line of its own anywhere among steps (`When StepSet Login` is refused) |
 
-- Expanded at parse time: inlined steps cache and seed like ordinary
-  steps; editing a set makes every caller honestly stale (re-recorded
-  mostly seeded); heal edits route to the set definition.
+- A set's steps are recorded and reused like ordinary steps. Editing a set
+  makes every caller record again, mostly from steps already recorded. A
+  heal that rewords a step changes the set, so every caller follows.
 - Names project-wide unique (also catches the colon typo at an
   invocation). Sets may contain tables, doc strings and `<param>`
   placeholders; no nesting; a set never runs standalone.
@@ -548,9 +538,9 @@ What each part buys:
   replay stays free.
 - **The outline** records once on the first row; every other row, and
   every row added to `roles.csv` later, replays at zero tokens (unless
-  the recording is bound to its row, see "A recording bound to its row"
-  in HOW-TO-USE).
+  the recording is bound to its row, see
+  [Test data](https://saffron-ai.io/docs/test-data)).
 - **Each scenario ends in its `Then` block**, the strict verdict that is
   never healed. The one exception: a database check whose query fails
-  after a schema change may have its query repaired; its binds, expected
+  after a schema change may have its query healed; its binds, expected
   rows and row count never change (see [Database steps](database.md)).

@@ -97,8 +97,7 @@ each person's checks as theirs: a check runs on that person's device
 only.
 
 `saffron eject` writes `@mobile` scenarios as Mobilewright Test specs, one
-per feature and platform in `mobilewright/`, whose steps replay through a
-bundled copy of Saffron's mobile replayer, as strict as replay, with
+per feature and platform in `mobilewright/`, as strict as replay, with
 `mobilewright.config.ts` when the project has none. Run them with
 `npm install --save-dev --save-exact @mobilewright/test@1.0.0
 mobilewright@1.0.0` and `npx mobilewright test`. `{data:...}` and
@@ -111,14 +110,14 @@ file an Outline's `Examples: {data:...}` reads (its tests fail until
 then); eject removes a spec whose scenarios
 run elsewhere now, and only names one whose scenario is gone.
 
-`@ios` or `@android` without `@mobile` is a browser tag, as before: such a
-scenario runs in the browser (the run prints a note).
+`@ios` or `@android` without `@mobile` is a browser tag: such a scenario
+runs in the browser (the run prints a note).
 
 ## Limits worth knowing
 
 - A transparent control, or one under an opaque cover, reads as visible.
-- A check must hold in two reads of the screen in a row, so a message shown
-  for an instant fails it: check what the app shows once it settles.
+- A message shown for an instant fails the check: check what the app shows
+  once it settles.
 - "Not shown" is red when the words stand inside a longer text on screen, so
   name words only the message you mean holds.
 - Android does not report whether a control is enabled: enabled and

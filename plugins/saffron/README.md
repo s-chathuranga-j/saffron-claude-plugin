@@ -27,10 +27,10 @@ One plugin gives Claude Code everything it needs to write and maintain
   accept workflow, and reviewing a heal made in CI.
 - **Saffron Planner** (the `saffron-planner` skill and its two agents): ask
   "Here is the ticket CART-1. Explore the cart page and plan the test
-  cases", or start it with `/saffron:saffron-planner`. It reads the ticket,
-  explores the running app and writes a test plan for you to approve. It
-  submits forms for real, so point it only at dev, test or staging, never
-  production.
+  cases", or start it with `/saffron:saffron-planner`. It reads the ticket
+  (live Jira, Linear and Figma items are not yet verified), explores the
+  running app and writes a test plan for you to approve. It submits forms
+  for real, so point it only at dev, test or staging, never production.
 
 ## Install
 
@@ -64,12 +64,13 @@ server slot and carry no agents. For Saffron Planner run
 `npx saffron init --no-mcp --agents agents` in the project, which installs
 its two agents, then trust the project and start a new session. Codex then
 lists each skill twice, as `saffron` and `saffron:saffron`; either works.
+Saffron Planner has been tried live in Claude Code only so far.
 
 ## Requirements and data handling
 
 Requires Node.js 22.12 or later. Saffron Planner explores your app in
 Playwright's Chromium: install it once with
-`npx -y -p saffron-ai@1.8.2 playwright install chromium`, which takes the
+`npx -y -p saffron-ai@1.8.3 playwright install chromium`, which takes the
 build this plugin's server uses. In a project with another version of
 Playwright of its own, run the command `explore_start` gives instead. The
 first server start downloads the
@@ -112,16 +113,14 @@ This developer tool is not intended specifically for users under 18.
 ## License
 
 Free to install and use, including commercially, under the
-[Saffron Free Use License v1.1](LICENSE). The tests, caches, reports and
+[Saffron Free Use License v1.2](LICENSE). The tests, caches, reports and
 other files Saffron produces from your work are yours. You may edit and
 share the skill and the files `saffron init` adds to your project, and the
 helper files `saffron eject` writes as part of that project. You may not
 modify or redistribute Saffron itself. AI calls run on your own
 credentials, so any charges are on your account.
 
-## Source
-
-Built from the `claude-plugin/` folder of the Saffron runner.
+## Links
 
 - [Documentation](https://saffron-ai.io/docs)
 - [Privacy](https://github.com/s-chathuranga-j/saffron-claude-plugin/blob/main/plugins/saffron/README.md#requirements-and-data-handling)

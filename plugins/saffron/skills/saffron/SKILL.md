@@ -1,16 +1,16 @@
 ---
 name: saffron
 description: Create, translate, or edit Saffron test scenarios in .saffron or .feature files, browser UI tests, HTTP API tests (@api) and native app tests (@mobile, preview) alike, including validating their recordings and replay. Use when asked to author or fix these test files in a Saffron project. Do not activate for ordinary application development, generic Cucumber projects, or requests only to run existing tests, inspect reports, review proposals, or configure Saffron.
-license: Saffron Free Use License v1.1, which lets you edit and share this skill (see the saffron-ai package LICENSE)
+license: Saffron Free Use License v1.2, which lets you edit and share this skill (see the saffron-ai package LICENSE)
 metadata:
-  saffron-ai: "1.8.2"
+  saffron-ai: "1.8.3"
   author: saffron-ai
   homepage: https://saffron-ai.io
 ---
 
 # Saffron
 
-This skill describes saffron-ai 1.8.2 (see the compatibility page: https://saffron-ai.io/docs/compatibility).
+This skill describes saffron-ai 1.8.3 (see the compatibility page: https://saffron-ai.io/docs/compatibility).
 
 Apply this workflow only when asked to create, translate, or edit Saffron
 scenarios in `.saffron` or `.feature` files. A Saffron mention or an
@@ -27,10 +27,9 @@ data-driven outlines; a plain `.feature` file runs as it is. There are
 **no step definitions and no glue code**: on the first run an AI agent performs
 each step and records what it did into a JSON cache; every later run
 is replayed by Saffron in a real browser: zero AI calls, zero tokens, at
-the speed of the browser and the app. (The cache is Saffron's own JSON, run
-on Playwright's browser engine; Playwright MCP is used only by the agent
-while recording and healing.) When the UI drifts, the agent heals the failing
-step mid-run and files a reviewable proposal.
+the speed of the browser and the app. When the UI changes and a step no
+longer works, the agent heals that step during the run and files a
+proposal for a person to review.
 
 A scenario tagged `@api` tests an HTTP API instead, with no browser: the
 agent records each request and the checks on its response, against the
@@ -86,8 +85,8 @@ matter more than everything else:
 
 A step is looked up by its exact wording. `When I visit the login page`
 and `When I open the login page` are two different steps: the second one
-costs a fresh AI recording (~$0.10–$2) even though the first already
-replays for free.
+costs a fresh AI recording even though the first already
+replays at zero tokens.
 
 **Before writing any step, look at what the project already knows:**
 
@@ -132,25 +131,23 @@ wordings to converge before adding more.
 
 ## 2. `Then` steps are the verdict
 
-Final `Then` steps must check the state reached by the actions. Never
-change guests, rooms, filters, or other application state inside an
-assertion to manufacture its expected result. Mid-scenario assertions
-may adapt only under the project's explicit policy; final assertions
-remain strict. State exactly what must be true using stable text or
-named captures for dynamic values (prices, dates, counters). A `Then`
-that records no check at all fails on replay, so every assertion step must
-end up with something recorded against it. Put
-the final assertions **last**; the trailing block of `Then` steps is
-strict under every policy. Use `Given`/`When` for actions. A text check
-passes only on text the page shows: hidden elements, hidden parts of an
-element, hidden dropdown options and frames the page hides never count,
-nor does a transparent element (`opacity: 0`, `filter: opacity(0)`) or one placed outside the
-page (a screen-reader-only label, a closed drawer moved off screen), so
-"should be shown" means visible. Text a stylesheet draws (`::after`
-content) counts as shown. One narrow exception to "never healed": a database check
-whose query fails after a schema change may have its query (table,
-columns, joins) repaired by the agent; its binds, expected rows and row
-count never change.
+Final `Then` steps must check the state reached by the actions. Never change
+guests, rooms, filters, or other application state inside an assertion to
+manufacture its expected result. Mid-scenario assertions may adapt only
+under the project's explicit policy; final assertions remain strict. State
+exactly what must be true using stable text or named captures for dynamic
+values (prices, dates, counters). A `Then` that records no check at all
+fails on replay, so every assertion step must end up with something recorded
+against it. Put the final assertions **last**; the trailing block of `Then`
+steps is strict under every policy. Use `Given`/`When` for actions. A text
+check passes only on text the page shows, so "should be shown" means
+visible. Hidden, fully transparent and off-screen text never counts, such as
+a closed menu or a screen-reader-only label. Text further down the page does
+count, and so does text drawn by the stylesheet, faded text and text behind
+an open dialog. When a dialog may cover the page, check the dialog too. One
+narrow exception to "never healed": a database check whose query fails after
+a schema change may have its query (table, columns, joins) healed by the
+agent; its binds, expected rows and row count never change.
 
 ## 3. Never bake volatile or secret values into files
 
@@ -158,7 +155,7 @@ count never change.
 - Shared test data (accounts, names, enum values): put it in `data/*.json` and write `{data:users.admin.email}` (file, then dotted path; one value, not a list). The recording stores the token, so editing the file changes the next replay at zero tokens. Never for secrets: data files are committed. To check a whole list (an enum), point a Then step at it: `Then the status filter should list every {data:enums.OrderStatus}`; replay iterates the file's list, so adding a value needs no re-record. `Examples: {data:roles}` reads outline rows from `data/roles.csv` or a JSON list (`.saffron` only). A value that must be new on every run (an email for a sign-up) is `{unique:name}`: fresh per run, the same within it.
 - State the application must be in before the suite (seeded users, a reset database): do not script it through the UI in every scenario. The project's `saffron.config.json` takes `"setup"` and `"teardown"` shell commands, run once around `saffron run` (teardown always runs). Propose a seed script there; keep scenario steps for the behaviour under test. Data one scenario needs can be seeded inside it instead with a database seed step (`Given a customer "ann-{unique:c}@example.test" on the "basic" tier`), when the project configures `db` with writes on; see Database steps below.
 - Dates: write intent when the day should move ("1 day from today" records as `{date+1}`); a date you write out (`I enter 2026-10-10`, in a table, a data file or `{env:...}`) is entered as written on every run. An Examples cell such as `{date+2:DD.MM.YYYY}` gives each row its own day. A date the app shows in words or as a range is a token too (`{date+7:D. MMM:de-DE}`, `{date+7 - +9:MMM D, YYYY}`), never a setup script.
-- Dynamic display values: capture and compare, e.g. `I record the total as "first"` … `"first" should differ from the displayed total`. A "should differ" check waits for a real value: a placeholder the page failed to fill in (`Order #undefined`, `NaN`, `null`, `[object Object]`) that the capture lacked never counts as a change.
+- Dynamic display values: capture and compare, e.g. `I record the total as "first"` … `"first" should differ from the displayed total`. A "should differ" check does not count a value the page failed to fill in, such as `Order #undefined` or `NaN`, as a change.
 
 ## Authoring workflow
 
@@ -248,7 +245,7 @@ count never change.
    `check weakened:`, `date not following the clock:`, `data not
    followed:`, `write not finished:`, `check changed the page:`,
    `unstable recording:`, `page not finished:`, a heal's `behavior change:` or `requirement not
-   kept:`, a database repair or added write): fix the step and record
+   kept:`, a database heal or added write): fix the step and record
    again; accept such a file by name only when the note's case is meant.
    Never pass `accept --all --include-flagged` yourself: it is for a
    person who has read those notes.
@@ -323,11 +320,9 @@ count never change.
   the sentence (`When I read customer "cust-42" through the API`).
 - **Name the section a step acts in** when the page repeats labels (a
   guest form and a booker form): `I replace "E-mail" in "Guest information"
-  with "..."`. The recording is then scoped to that section, so it acts on
-  the right form even when both are shown. A check whose target has both a
-  name and a selector reads only the element both find, so a scoped check
-  records the scoped selector alone; one whose name and selector point at
-  different elements fails and is never healed: record it again with
+  with "..."`. The recording then acts on the
+  right form even when both are shown. A check whose name and place point
+  at two different things is red and is never healed: record it again with
   `saffron run --rerecord`.
 - **Wait for an observed result.** State the relevant visible state or API
   response instead of `finished loading` without a signal or a fixed sleep.
@@ -457,7 +452,7 @@ changes, and you gain the `StepSet:` keyword.
 # define: colon, like Scenario:
 StepSet: Complete guest information
     Given I am on the guest information page
-    When I enter guest name "Chathuranga"
+    When I enter guest name "Ann"
     And I click the continue button
     Then I am not on the guest information page
 
@@ -505,12 +500,12 @@ scenario again for a fresh one. Keep accepted `.saffron/cache/` files
 with the test; ignore `.saffron/reports/`.
 
 A red that says a heal "was refused before" started no agent session: on
-this machine the agent already gave up on this failure, or its repair was
+this machine the agent already gave up on this failure, or its heal was
 refused. Running it again as it is stays red at no cost. Read the reason
 it gives, then fix the app, or change the step and record it again. The
-heal is tried again by itself once the recording, the step, the page (more
-than its numbers) or the row's values change, and a step the agent gave up
-on also when another model is asked for (`--heal-model`). Only when the
+heal is tried again by itself once the page it failed on (more than its
+numbers), the step, the recording or the row's values change. A step the agent gave up on is also tried again when
+you name another model (`--heal-model`). Only when the
 reason no longer holds, delete `.saffron/reports/refused-heals.json` to
 try the same heal again. `--rerecord` pays for a new recording: use it
 when the recording is wrong, never to get past a broken app. A step the
@@ -518,49 +513,40 @@ agent gave up on in an `@api` or `@mobile` scenario, on a page with an
 iframe, or after it had acted on the page is not remembered and costs a
 session on every run: use `--no-agent` until it is fixed.
 
-For outlines, check every affected Examples row with `--no-agent`, not
-only the row used to record. Quote the row's expected value in `Then`
-(e.g. `Then I should see "<message>"`) so the recording keeps the parameter.
-One recording serves every row, and it cannot tell whether a row value
-glued inside other text belongs to the row (an email built from `<user>`,
-`INV20261013`, `orders-US`) or a field lists every row's value. Write
-`<column>` in every step whose text or typed value depends on the row;
-otherwise the recording is bound to its row and the other rows are
-refused (red, at zero tokens) with guidance naming the column and the
-step. That includes dates without a year, a cell holding a day with a
-time or a weekday (`2026-11-20 19:00`, `Fri 2026-11-20`: rows on the same
-day at different hours are refused too), and one- or two-character
-values. A blank cell is refused the same way, or, when its step types
-`<column>`, the first filled row records once more and serves the blank
-rows too. A value the page sets in its own way (a phone or IBAN in
-blocks, an id zero-padded inside a longer one like `INV-000104`, a date
-cell shown in another format, an amount shown with other decimals, a database amount whose cell is
-written with a decimal comma or a currency (`12,50`), a number shown as a
-percentage, abbreviated or from cents (`0.15` as "15%", `1500` as "1.5K",
-`1250` as "$12.50"), a number grouped in lakhs (`100000` as "1,00,000"), a data
-row's value with outer spaces shown trimmed) binds the recording to its
-row the same way: give the cell the value as the page shows it, or give
-the shown value an Examples column of its own. Keep a check that lists several rows' values (a text, or a regex of
-alternatives like `red|green|blue`) out of the Outline.
-A check that names a column only in its prose follows the row only after a step that types, sends or opens the value
-(`When I log in as "<user>"`), or in the session the column names (`As "<user>"`); after a step that only clicks or
-picks by it (`When I select the <plan> plan`) it is bound, so write the value in the text it expects or scope it to the
-row's section.
-In an Outline, a step that acts on a row's value names its column:
-`When I choose the <plan> plan`, never `When I choose the recommended plan`
-when the row decides the plan. A step that means something on the page
-says that instead (the recommended plan, the first result), and the agent
-acts on it, never on the row's value. Recording refuses a click, a tap,
-a drag (what is dragged or where it drops), a switch or checkbox turned on
-or off, a radio button or an option picked by a row's value that neither the step nor a step before it names, and
-asks for the step to be reworded. A recording made before this rule that
-picks that way is recorded again once, and a step reused from another
-scenario is judged on the scenario it is copied into.
-Give every Examples table of an Outline the same columns (or split it into
-an Outline per table): a row whose table lacks a column the recording
-reads is refused. Rows are named `<Outline> (example N)`, so never name
-another scenario that way (or `<Outline> example N`): the run refuses the
-pair with exit 2 before anything runs.
+For outlines, check every affected Examples row with `--no-agent`, not only
+the row used to record. One recording serves every row, so each step that
+depends on the row must say so:
+
+- Write `<column>` in every step whose text, typed value or choice depends
+  on the row, and quote the row's expected value in `Then` (`Then I should
+  see "<message>"`). `Then <user> sees the dashboard` is true for any user:
+  write `Then the dashboard greets "<user>"`.
+- Write `When I choose the <plan> plan`, never `When I choose the
+  recommended plan` when the row decides the plan. Recording refuses a
+  click, a tap, a tick, a drag or a choice by a row's value that neither the
+  step nor a step before it names, and each try costs a session. When the
+  page decides, say so (`the recommended plan`, `the first result`).
+- Take most care with a step that opens one item of a list. Without the
+  column, another row can open the first row's item, and a check that is
+  true for any item passes.
+- Give a cell the value as the page shows it (`$12.50`, `15%`, `Friday,
+  November 20`), or add a column with the shown text and use that one. For a
+  database or API step write a plain number (`12.50`), in a column of its
+  own when the page shows it another way.
+- Fill every cell of the first row, with values that differ from each other,
+  or the outline may pay for one more recording.
+- A blank cell works in a check that names the place: `Then the message
+  under the email field should be "<error>"` passes when nothing is shown
+  there. `Then I should see "<message>"` can be red on a blank row. So is a
+  blank web address, a blank button name, or a blank inside a longer text
+  (`Total: <amount>`). Give the blank case a scenario of its own.
+- Give a check that lists several rows' values a scenario of its own too.
+- Where a recording fits only its own row, the other rows are red at zero
+  tokens, and the message names the column and the step. Reword that step
+  and record again.
+- Give every Examples table of an Outline the same columns. Never name
+  another scenario `<Outline> (example N)`: the run stops with exit 2.
+
 Tests live in the folder named by `features` in `saffron.config.json`
 (`features/` by default).
 
@@ -623,5 +609,5 @@ Use Saffron itself first: `{date...}` tokens (ranges and locales included), capt
 - [Native app tests](references/mobile.md): `@mobile` scenarios, `@ios`
   and `@android`, how steps name controls and lists, what is refused.
 - [Database steps](references/database.md): checks and seeds against the
-  configured database, what is recorded and refused, cleanup, and the one
-  Then whose query may be repaired.
+  configured database, how to word them, what is refused and what to do
+  then, cleanup, and the one Then whose query may be healed.
