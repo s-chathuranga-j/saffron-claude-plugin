@@ -24,6 +24,8 @@ One plugin gives Claude Code everything it needs to write and maintain
   sacred, secrets as `{env:VAR}` and shared values as `{data:...}`,
   StepSets, several people in one scenario (`As "buyer"`), API tests
   (`@api`) against a pinned OpenAPI contract, database checks and seeds,
+  message queues and other systems through a helper or a plugin
+  (`saffron.extensions.json`, beta),
   native app tests on a simulator or emulator (`@mobile`, preview),
   accessibility checks in Saffron's own words (beta), the run → review →
   accept workflow, and reviewing a heal made in CI.
@@ -72,7 +74,7 @@ Saffron Planner has been tried live in Claude Code only so far.
 
 Requires Node.js 22.12 or later. Saffron Planner explores your app in
 Playwright's Chromium: install it once with
-`npx -y -p saffron-ai@1.8.4 playwright install chromium`, which takes the
+`npx -y -p saffron-ai@1.8.5 playwright install chromium`, which takes the
 build this plugin's server uses. In a project with another version of
 Playwright of its own, run the command `explore_start` gives instead. The
 first server start downloads the
@@ -93,7 +95,8 @@ your own `gh` or `az`.
 Two kinds of tool use the app under test, neither with AI of its own:
 
 - `verify` replays scenarios against it, as `saffron run --no-agent` does,
-  and so runs the project's `setup` and `teardown` commands.
+  and so runs the project's `setup` and `teardown` commands, and starts the
+  programs that `saffron.extensions.json` names.
 - The `explore_*` tools, which Saffron Planner uses, open it in headless
   Chromium on your machine with full access: a form they submit changes
   data there. Point `baseURL` only at dev, test or staging, never

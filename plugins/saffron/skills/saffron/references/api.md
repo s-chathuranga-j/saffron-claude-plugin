@@ -37,7 +37,15 @@ scenario can also call the API in a step; see the end of this page.
    "api/orders.json" }`, pinned with `npx saffron api pin <url> --service
    orders`). `api_contract` lists each. A step that calls a named one says
    so ("through the orders API"); the recording keeps the name, never the
-   host.
+   host. A key goes in the service's `headers` as `{env:NAME}`, or before
+   the "@" of its address. Both need a saffron-ai newer than 1.8.4, which
+   stops on `headers`. Once the scenario did something, or where the step
+   waits, look for an entry of a named API by a value of this run
+   (`{unique:...}`, or one kept from the page or from a write): a check of
+   its list or its count without one gets an `old answer:` note, and `accept
+   --all` leaves it out ([why](helpers.md#write-the-step)). A system with no
+   web API needs a [helper or a plugin](helpers.md), named in
+   `saffron.extensions.json`.
 4. **Reuse the vocabulary**, as for any scenario: `npx saffron steps
    "through the API"` and `search_steps` show the wordings already recorded.
 
@@ -80,7 +88,7 @@ Feature: Customers API
 - **Records that must be new each run** take `{unique:name}`. A proof
   replay is a second execution, and every later run is another: each
   creates its own customer instead of colliding with the last one. Clean
-  up with the project's `teardown` command, not with steps.
+  up with the project's `hooks.teardown` command, not with steps.
 - **Refer to earlier results by intent** ("the customer", "the order I
   placed"), never by an id you saw while exploring. The agent keeps the
   response fields later steps need and records them as `{captured:name}`,
@@ -234,5 +242,5 @@ The request goes through the browser session's own client, so it carries
 the cookies the UI signed in with, and a value it kept can be checked on
 the page. Keep each step either a browser step or an API step. The agent
 has the API tools in a browser scenario only when `saffron.config.json`
-sets `api` (`"api": {}` is enough), or once the scenario's replay has
-called the API.
+sets `api` (`"api": {}` is enough), when `saffron.extensions.json` names a
+helper or a plugin, or once the scenario's replay has called the API.

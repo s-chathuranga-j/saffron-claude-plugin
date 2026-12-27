@@ -125,7 +125,14 @@ even when one is visible to you: requirements reach you only through
      value at each limit and one past it);
    - error handling and negative cases (wrong input, a refused action, an
      empty state);
-   - what each role may and may not do.
+   - what each role may and may not do;
+   - what only another system shows (a message in a queue, a file in a
+     store), where a requirement or an answer states it: you cannot see it
+     here, so it is never `observed`. `project_status` lists the project's
+     `helpers`, the programs that can look: write the Expected line with
+     that name ("the queue service has an "order.paid" message for the
+     order"). With none for that system, write the scenario all the same,
+     and name it in the Overview as one that needs a helper first.
 
    One behaviour per scenario, and specific enough that any tester could
    follow it without asking. Each scenario stands alone: it starts from a
@@ -188,7 +195,8 @@ Requirements: .saffron/context/<area>.md (or "none")
 ## Overview
 <What the area does, its pages and journeys, and what each role sees, in a
 few lines from your inventory. Existing scenarios and StepSets that cover
-part of it. Scenarios the app does not meet today, by title.>
+part of it. Scenarios the app does not meet today, and those that need a
+helper first, by title.>
 
 ## Scenarios
 

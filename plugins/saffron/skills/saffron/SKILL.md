@@ -1,19 +1,20 @@
 ---
 name: saffron
-description: Create, translate, or edit Saffron test scenarios in .saffron or .feature files, browser UI tests, HTTP API tests (@api) and native app tests (@mobile, preview) alike, including validating their recordings and replay. Use when asked to author or fix these test files in a Saffron project. Do not activate for ordinary application development, generic Cucumber projects, or requests only to run existing tests, inspect reports, review proposals, or configure Saffron.
+description: Create, translate, or edit Saffron test scenarios in .saffron or .feature files, browser UI tests, HTTP API tests (@api) and native app tests (@mobile, preview) alike, including validating their recordings and replay, and add the helper or plugin (saffron.extensions.json) that a step about a message queue or another outside system needs. Use when asked to author or fix these test files, or to add or write a Saffron helper or plugin, in a Saffron project. Do not activate for ordinary application development, generic Cucumber projects, or requests only to run existing tests, inspect reports, review proposals, or configure Saffron otherwise.
 license: Saffron Free Use License v1.2, which lets you edit and share this skill (see the saffron-ai package LICENSE)
 metadata:
-  saffron-ai: "1.8.4"
+  saffron-ai: "1.8.5"
   author: saffron-ai
   homepage: https://saffron-ai.io
 ---
 
 # Saffron
 
-This skill describes saffron-ai 1.8.4 (see the compatibility page: https://saffron-ai.io/docs/compatibility).
+This skill describes saffron-ai 1.8.5 (see the compatibility page: https://saffron-ai.io/docs/compatibility).
 
 Apply this workflow only when asked to create, translate, or edit Saffron
-scenarios in `.saffron` or `.feature` files. A Saffron mention or an
+scenarios in `.saffron` or `.feature` files, or to add a helper or a plugin
+([its rules](references/helpers.md) come first). A Saffron mention or an
 existing test file in the project does not activate authoring work.
 The run, review, and configuration commands below support that authoring
 task; they are not instructions to change unrelated tests or settings.
@@ -114,9 +115,9 @@ zero AI and reports any check you weakened against the reviewed baseline.
 When a scenario is red, `explain_failure` says why from the run already
 made, and `trace_page` shows the page at a step (see Diagnose a red
 scenario).
-`verify` drives the app under test and runs the project's `setup` and
-`teardown` commands, as `saffron run --no-agent` does: it is not
-read-only. When `run_plan` has `refused`, `saffron run` would stop the
+`verify` drives the app under test, runs the project's `setup` and
+`teardown` commands and starts the helpers and plugins its scenarios
+call, as `saffron run --no-agent` does: it is not read-only. When `run_plan` has `refused`, `saffron run` would stop the
 whole suite (exit 2) before anything runs: fix what it names first.
 
 **Know the project before touching it:**
@@ -156,7 +157,7 @@ agent; its binds, expected rows and row count never change.
 
 - Secrets: `{env:VAR}`, as in `When I enter "{env:ADMIN_PASSWORD}" in the password field`.
 - Shared test data (accounts, names, enum values): put it in `data/*.json` and write `{data:users.admin.email}` (file, then dotted path; one value, not a list). The recording stores the token, so editing the file changes the next replay at zero tokens. Never for secrets: data files are committed. To check a whole list (an enum), point a Then step at it: `Then the status filter should list every {data:enums.OrderStatus}`; replay iterates the file's list, so adding a value needs no re-record. `Examples: {data:roles}` reads outline rows from `data/roles.csv` or a JSON list (`.saffron` only). A value that must be new on every run (an email for a sign-up) is `{unique:name}`: fresh per run, the same within it.
-- State the application must be in before the suite (seeded users, a reset database): do not script it through the UI in every scenario. The project's `saffron.config.json` takes `"setup"` and `"teardown"` shell commands, run once around `saffron run` (teardown always runs). Propose a seed script there; keep scenario steps for the behaviour under test. Data one scenario needs can be seeded inside it instead with a database seed step (`Given a customer "ann-{unique:c}@example.test" on the "basic" tier`), when the project configures `db` with writes on; see Database steps below.
+- State the application must be in before the suite (seeded users, a reset database): do not script it through the UI in every scenario. The project's `saffron.config.json` takes shell commands that run once around `saffron run`, in its `hooks` block: `"hooks": { "setup": "npm run seed", "teardown": "npm run clean" }` (teardown always runs). A file that has them at the top keeps them there, and with saffron-ai 1.8.4 or older they go at the top ([which place](references/config.md#saffronconfigjson)). Propose a seed script there; keep scenario steps for the behaviour under test. Data one scenario needs can be seeded inside it instead with a database seed step (`Given a customer "ann-{unique:c}@example.test" on the "basic" tier`), when the project configures `db` with writes on; see Database steps below.
 - Dates: write intent when the day should move ("1 day from today" records as `{date+1}`); a date you write out (`I enter 2026-10-10`, in a table, a data file or `{env:...}`) is entered as written on every run. An Examples cell such as `{date+2:DD.MM.YYYY}` gives each row its own day. A date the app shows in words or as a range is a token too (`{date+7:D. MMM:de-DE}`, `{date+7 - +9:MMM D, YYYY}`), never a setup script.
 - Dynamic display values: capture and compare, e.g. `I record the total as "first"` … `"first" should differ from the displayed total`. A "should differ" check does not count a value the page failed to fill in, such as `Order #undefined` or `NaN`, as a change.
 
@@ -247,7 +248,7 @@ agent; its binds, expected rows and row count never change.
    one (`insensitive check:`, `volatile locator:`, `row not proved:`,
    `check weakened:`, `date not following the clock:`, `data not
    followed:`, `write not finished:`, `check changed the page:`,
-   `unstable recording:`, `page not finished:`, a heal's `behavior change:` or `requirement not
+   `unstable recording:`, `page not finished:`, `old answer:`, a heal's `behavior change:` or `requirement not
    kept:`, a database heal or added write): fix the step and record
    again; accept such a file by name only when the note's case is meant.
    Never pass `accept --all --include-flagged` yourself: it is for a
@@ -418,6 +419,12 @@ review and run details, and for a `Fixture:` block: steps an `@api`
 kept as `{captured:name}`. In a browser feature a `Fixture:` signs in
 once and every scenario starts signed in
 ([syntax](references/syntax.md)).
+
+A message queue, or any system only a library reaches, is tested through a
+helper, a small program Saffron starts, or a plugin, a ready one from npm.
+Both are named in `saffron.extensions.json`: read
+[Helpers and plugins](references/helpers.md) before adding a package or
+writing code, also when a person names the package themselves.
 
 ## Database steps (beta)
 
@@ -590,7 +597,8 @@ Inspect failures (Diagnose a red scenario) before another paid recording; report
 fixture, or unsupported-operation blocker instead of repeatedly retrying
 or weakening assertions. For CI artifacts, browser matrices, provider
 setup, and other configuration needed by the requested test, read
-[Configuration & CI](references/config.md).
+[Configuration & CI](references/config.md) before you change a setting:
+where one goes depends on the file and on the installed version.
 
 ## When Saffron cannot express a value: a small supporting script
 
@@ -598,7 +606,7 @@ Use Saffron itself first: `{date...}` tokens (ranges and locales included), capt
 
 - Keep it small: one file in the project's existing scripts folder, in its runtime and module style, using the standard library or dependencies already installed. Clicks and checks stay in the scenario; the script only prepares data.
 - Expected values come from the test's inputs or an independent source (a contract, a fixture), never from the output being checked. Generate volatile values at run time, and state locale, time zone, format and day-boundary assumptions in the script.
-- Run it as a `setup` command in `saffron.config.json`, keeping the hooks already there. It writes a git-ignored file under `data/`, which scenarios read through named `{data:...}` tokens: Saffron reads data after setup, so every replay sees fresh values. Commit the script and its configuration, never what it generates, and never write secrets into it or its output. On failure it exits non-zero with a message: setup failing stops the run before any scenario. `--no-hooks` skips it: scenarios then read its last output, or stop naming the missing file; say so.
+- Run it as a `setup` command in `saffron.config.json`, keeping the hooks already there. Where the file has a `setup`, at the top or in `hooks`, make that one a list and add yours. Never write a second one in the other place: that stops every command. A file with none gets it as [Configuration](references/config.md#saffronconfigjson) says. It writes a git-ignored file under `data/`, which scenarios read through named `{data:...}` tokens: Saffron reads data after setup, so every replay sees fresh values. Commit the script and its configuration, never what it generates, and never write secrets into it or its output. On failure it exits non-zero with a message: setup failing stops the run before any scenario. `--no-hooks` skips it: scenarios then read its last output, or stop naming the missing file; say so.
 - Never weaken a check to fit, and never hand-edit caches or proposals.
 - Check it in proportion: its logic at the boundaries it handles (month end, year end, the time zone), the recording's checks and `{data:...}` tokens reviewed, only verified proposals accepted, and the scenario passing with `--no-agent`.
 - Report which files you wrote, which the script generates and which recordings Saffron made, why the script is needed, and which Saffron capability could replace it.
@@ -639,6 +647,9 @@ Use Saffron itself first: `{date...}` tokens (ranges and locales included), capt
 - [API tests](references/api.md): `@api` scenarios, the pinned contract,
   writing and reviewing request steps, fixtures, API calls from a browser
   scenario.
+- [Helpers and plugins](references/helpers.md): a message queue or any
+  system only a library reaches, through a small service Saffron starts and
+  stops, and `saffron.extensions.json`.
 - [Native app tests](references/mobile.md): `@mobile` scenarios, `@ios`
   and `@android`, how steps name controls and lists, what is refused.
 - [Database steps](references/database.md): checks and seeds against the

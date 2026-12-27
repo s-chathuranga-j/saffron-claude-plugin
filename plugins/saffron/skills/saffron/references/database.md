@@ -153,8 +153,8 @@ row count and first five rows, with secrets masked.
 | A write under a `Then` | Move it to a `Given` or `When` |
 | A write with `writes` off, or to a database not in `allow` | Ask the person: both settings are theirs to change |
 | Changing rows the scenario did not name | Name the record in the step |
-| Deleting rows, or changing the schema | Leave it to `cleanup`, or to the project's `setup` and `teardown` |
-| A write to a table with no primary key, or a changed primary key | Seed that data in `setup`, or a person sets `cleanup` to `"none"` |
+| Deleting rows, or changing the schema | Leave it to `cleanup`, or to the project's `hooks.setup` and `hooks.teardown` |
+| A write to a table with no primary key, or a changed primary key | Seed that data in `hooks.setup`, or a person sets `cleanup` to `"none"` |
 
 Each write is one plain `INSERT`, or one `UPDATE` of the rows the step
 names, in the project's own database. A step can hold several writes. On
@@ -190,7 +190,7 @@ writes, the latest first, by primary key and nothing else:
 - A row cleanup cannot undo is named on the console and in the run report,
   beside its scenario, and the verdict stands.
 - A killed run (SIGKILL, out of memory) undoes nothing, and rows a database
-  trigger writes are never undone: sweep them in `teardown`.
+  trigger writes are never undone: sweep them in `hooks.teardown`.
 - `run --plan` lists a write that `cleanup` keeps as a side effect.
 
 ## The one Then that may be healed

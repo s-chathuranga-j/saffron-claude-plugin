@@ -48,9 +48,10 @@ own instructions.
    saffron.config.json.
 4. **Report** in a few lines: the plan's file, how many scenarios and what
    each stands on (a requirement, the person's answer, or observed), where
-   the app does not do what a requirement or an answer says, the open
-   questions, the data it created, and what the planner says to tell the
-   person (an approval that no longer holds, words no longer in the plan).
+   the app does not do what a requirement or an answer says, which
+   scenarios need a helper or a plugin first, the open questions, the data
+   it created, and what the planner says to tell the person (an approval
+   that no longer holds, words no longer in the plan).
    When the planner's report ends with a
    question about posting an answer on a ticket, put that question to the
    person as step 0 of the `saffron` skill says, and post only on their yes.
