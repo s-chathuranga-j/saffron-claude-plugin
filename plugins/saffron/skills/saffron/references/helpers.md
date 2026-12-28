@@ -1,4 +1,4 @@
-# Helpers and plugins: queues and other systems (beta)
+# Helpers and plugins: queues and other systems
 
 A scenario may need a system the app talks to: a message queue, a file
 store, a service that only a library or its own protocol reaches.

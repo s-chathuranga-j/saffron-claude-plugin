@@ -45,6 +45,22 @@ The first of these that is true decides:
 If the file has one of the three blocks and saffron-ai is 1.8.4 or older,
 tell the person: nothing in that block counts until saffron-ai is updated.
 
+Two settings are newer and stand only in `ai`, whatever form the file has:
+`ai.accounts` and `ai.models`. They need saffron-ai 1.8.6. Version 1.8.5
+stops on them (exit 2), and 1.8.4 and older pass over the whole block and
+record with Claude, so every machine and CI job is updated first. They
+take the place of older settings: with `ai.accounts`, take `provider`,
+`model` and `healModel` out of the file, from the top and from `ai`; with
+`ai.models` alone, take `model` and `healModel` out. Beside each other they
+stop every command.
+
+**Whose accounts are they?** `ai.accounts` is for everyone who uses the
+project. One person's own plan goes in that person's `.env` instead, as
+`SAFFRON_PROVIDER=codex:plan,claude:plan`, and the file stays as it is: its
+`provider` gives way, and its `model` and `healModel` stay with the provider
+they were written for. `npx saffron status` shows the order that counts
+(`status --json` shows only the file).
+
 A setting that does not belong in one of these blocks stops every command
 too. Easy to mix up:
 
@@ -86,8 +102,8 @@ after their yes.
   "dataDir": "data",
 
   "ai": {
-    "provider": "claude",
-    "model": "claude-sonnet-5",
+    "accounts": ["claude:plan"],
+    "models": { "claude": "claude-sonnet-5" },
     "maxTurns": 100,
     "snapshotMode": "none",
     "reuseSteps": true,
@@ -127,8 +143,10 @@ after their yes.
 | `dateLocale` | Locale of month and weekday names in `{date...}` tokens that name none (default `en-US`) |
 | `requirementTag` | Regular expression for the tags that name a requirement (default matches `@REQ-12`, `@WA-TC1`): what `saffron coverage` maps, and the requirement keys a test plan may name |
 | `capabilities` | What this environment lacks, by name: `{ "issuer-redirect": false }`. A scenario tagged `@requires:issuer-redirect` is red there, blocked by the environment, never recorded or healed around it |
-| `ai.provider` | Whose agent records and heals, on its login on this machine: `claude` (default), `codex` (ChatGPT plan), `antigravity` (Google AI Pro/Ultra via the `agy` CLI, experimental), `cursor` (not yet verified live). Also `--provider`. Where CI runs is `ci.provider` |
-| `ai.model` | Model in the provider's own names (unset: the provider's default). A `--provider` run on another provider ignores it |
+| `ai.accounts` | The AI accounts that record and heal, used from the top: `["claude:plan", "codex:plan", "codex:key"]`. When one runs out, the next takes over and the scenario at work starts again on it. One that is not ready here (its package is missing, signed out, no key set) is left out, and the run says so (the next one then works from the start): set each up as in "AI access" below, and check with `npx saffron login`, which exits 0 when one of them is ready. Claude's paid extra usage is used only when no other account is left. Each says who pays: `:plan` a subscription this machine is signed in to, `:key` an API key, billed per use, whose value stays in the environment or `.env`; `claude:cloud` is a company's Bedrock, Vertex or gateway. The names: `claude:plan`, `claude:key`, `claude:cloud`, `codex:plan`, `codex:key`, `antigravity:plan`, `cursor:plan`. **Never add a `:key` the person did not ask for: it costs them money.** A person's own order goes in their `.env` (`SAFFRON_PROVIDER`, as above). It wins over the file, and a real environment variable wins over `.env`. For one run: `--provider codex:plan,claude:plan` |
+| `ai.models` | The model of each, by provider (`"claude"`) or by one account (`"codex:key"`), which wins: a name, or `{"record": ..., "heal": ...}`. Leave `heal` out: a cheaper one is not advised |
+| `ai.provider` | One provider, by its own rule for who pays (a set `ANTHROPIC_API_KEY` is billed before a Claude login). Not beside `ai.accounts`. Whose agent records and heals, on its login on this machine: `claude` (default), `codex` (ChatGPT plan), `antigravity` (Google AI Pro/Ultra via the `agy` CLI, experimental), `cursor` (not yet verified live). Also `--provider`. Where CI runs is `ci.provider` |
+| `ai.model` | Not beside `ai.accounts` or `ai.models`. Model in the provider's own names (unset: the provider's default). A `--provider` run on another provider ignores it |
 | `ai.healModel` | Another model for heal sessions only. Leave it unset: a cheaper one is not advised, as a heal must understand what the whole scenario is for |
 | `ai.antigravityApiKey` | `true`: Antigravity signs in with `GEMINI_API_KEY` even beside an agy login (default: a login wins) |
 | `ai.maxTurns` | How many turns one agent session may take (default 100). One that reaches the limit unfinished is stopped, and its scenario is red with that reason. Look first at what the agent kept trying; raise it only for a very long scenario |
@@ -138,7 +156,7 @@ after their yes.
 | `ai.verifyProposals` | Proof-replay every recording zero-AI before filing (default true) |
 | `ai.stabilityProofs` / `ai.rowProofs` | Extra proof replays of a new recording, 0 to 10 (default 0; a failure holds it as `unstable recording:`) / how many other Outline rows a recording is proved on before filing (default every row) |
 | `ai.assertionPolicy` | `strict` (default) or `adaptable-mid`; the final assertion block is always strict |
-| `ai.maxCostUsd` / `ai.maxAgentMinutes` / `ai.maxSessionMinutes` | Budgets: start no new agent session once the run's AI cost or time reaches the limit (the rest is red, blocked by the budget) / end one session that has gone on that long. A session with no price (a provider that reports none, a session stopped before it finished) is not counted: the totals say "plus N sessions with no price reported" (`unpricedSessions`), so limit time too; a stopped session whose provider reports tokens only at the end adds "tokens incomplete for N stopped sessions" (`tokensIncompleteSessions`). Also `--max-cost`, `--max-agent-minutes`, `--max-session-minutes` |
+| `ai.maxCostUsd` / `ai.maxAgentMinutes` / `ai.maxSessionMinutes` | Budgets: start no new agent session once the run's AI cost or time reaches the limit (the rest is red, blocked by the budget; no other of `ai.accounts` takes over) / end one session that has gone on that long. A session with no price (a provider that reports none, a session stopped before it finished) is not counted: the totals say "plus N sessions with no price reported" (`unpricedSessions`), so limit time too; a stopped session whose provider reports tokens only at the end adds "tokens incomplete for N stopped sessions" (`tokensIncompleteSessions`). Also `--max-cost`, `--max-agent-minutes`, `--max-session-minutes` |
 | `results.trace` | `off` (default), `on` or `retain-on-failure`: keep an execution trace per scenario (unset, `verify` still keeps a red scenario's; writing `off` stops that); `saffron trace` opens it as a replay with the page inspectable at every step (on a device: the screen after each action; `results.video` records the device's screen) |
 | `results.video` | `off` (default), `on` or `retain-on-failure`: keep a video of each scenario's run, `video.webm` beside its screenshots (a device scenario: `video.mp4`, the device's screen); also `--video` |
 | `results.screenshot` | Screenshot of the failing tab when a step fails: `viewport` (default), `full-page`, `off`. Shown in the report; paths in `latest.json` under `evidence`; files in `.saffron/artifacts/` (git-ignore it) |
@@ -174,7 +192,7 @@ after their yes.
 | `saffron steps [search] [--json] [--snippets]` | The step vocabulary with recorded/divergent/unrecorded badges |
 | `saffron plan [area] [--json]` | The test plans in `test-plans/`: each scenario, whether a person approved it, its oracle, its test and whether that is recorded, and the two comments to put above a test. No AI, no run. Exit 2 for an area with no plan |
 | `saffron author <prose-file> [-o file] [--provider p] [--model m]` | Draft a `.saffron` file (one AI call, no browser) from plain-paragraph requirements, or from the approved scenarios of a test plan (`test-plans/<area>.md`) that have no test yet, in the project's vocabulary. Exit 2 when the plan has none approved or cannot be read, 1 when the output file exists or the draft does not parse (kept as `<name>.saffron.draft` with the reason) |
-| `saffron login [provider]` | Check that a provider can record and heal here and list what is missing; `saffron login cursor` also runs Cursor's one-time sign-in, `saffron login antigravity` also allows Saffron's tools in agy |
+| `saffron login [provider]` | Check that a provider can record and heal here and list what is missing; `saffron login cursor` also runs Cursor's one-time sign-in, `saffron login antigravity` also allows Saffron's tools in agy; with `ai.accounts` and no name it says of each account whether it is ready and who pays |
 | `saffron mcp` / `saffron lsp` | MCP tools for AI assistants (`search_steps`, `list_step_sets`, `project_status`, `run_plan`, `api_contract`, `verify`, `explain_failure`, `trace_page`, and Saffron Planner's `explore_*`, a browser that submits forms for real, and `save_test_plan`) / language server for editors |
 | `saffron ui [--port n] [--no-open]` | Run and review in a local page, for people, not agents |
 | `saffron api pin <source> [--out file] [--service name]` | Pin the API contract: fetch an OpenAPI 3 document from a Swagger UI page, a document URL or a file, and write it as JSON (default `api/openapi.json`, or `api/<name>.json` with `--service`). Add it to the config as `api.contract`, or as `api.services.<name>.contract` |
@@ -198,11 +216,14 @@ Recording and healing need the configured provider's login on the machine,
 or its API key. Claude (default): `ANTHROPIC_API_KEY`, or a Claude Code login. Codex: a
 ChatGPT-plan `npx @openai/codex login`, or `CODEX_API_KEY` (or `OPENAI_API_KEY`), plus `npm i -D "@openai/codex-sdk@>=0.158.0"`. Antigravity:
 Google's `agy` CLI, signed in once or with `GEMINI_API_KEY`, then `npx saffron login antigravity`
-(allows Saffron's tools in agy's settings). A Codex or Antigravity login wins over a key. Cursor: `npm i -D @cursor/sdk`
+(allows Saffron's tools in agy's settings). A Codex or Antigravity login wins over a key. With `ai.accounts`, only what each account says is used:
+`claude:plan` never takes a key, so where only a key is set, as in CI, set
+`SAFFRON_PROVIDER=claude:key` in that job. A Gemini API key goes with
+`"provider": "antigravity"` alone. Cursor: `npm i -D @cursor/sdk`
 and `npx saffron login cursor`. `npx saffron login` lists what is missing.
 Replay-only runs (`--no-agent`) need none: that is the normal CI mode once
-caches are committed. With no `ai.model` configured the provider's default
-model is used; set `ai.model` to pin one, for heals too. On a Claude
+caches are committed. With no `ai.models` or `ai.model` configured the provider's default
+model is used; set one to pin it, for heals too. On a Claude
 subscription login the report shows the 5-hour plan window used and the
 API-equivalent dollars; on a key it shows what was billed; Codex,
 Antigravity and Cursor report tokens only.
@@ -234,7 +255,9 @@ so it can skip `npx playwright install`.
 
 Record new scenarios on developer machines. A CI job that may heal (it
 has the provider's login or key) runs without `--no-agent`, and its heals
-travel to the reviewer as a bundle, never lost with the CI workspace:
+travel to the reviewer as a bundle, never lost with the CI workspace. With
+`ai.accounts` in the settings file, that step needs `SAFFRON_PROVIDER: claude:key`
+in its `env:`, beside the key:
 
 ```yaml
 # GitHub Actions
