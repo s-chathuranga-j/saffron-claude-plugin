@@ -42,8 +42,9 @@ own instructions.
    out). Tell it nothing of what a ticket or a requirements file says, nor
    that file's name. Where your host would hand it this conversation, start
    it without (on Codex, `fork_turns` set to `none`): it then knows only
-   what its task says. It submits forms for real on the app's `baseURL`: if
-   that looks like production, do not run it. Say so, and ask for a dev,
+   what its task says. It submits forms for real on the app's `baseURL` (with
+   `environments` in saffron.config.json, the one of `env`): if that looks
+   like production, do not run it. Say so, and ask for a dev,
    test or staging address, or for `explore.readOnly` in
    saffron.config.json.
 4. **Report** in a few lines: the plan's file, how many scenarios and what

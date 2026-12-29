@@ -74,7 +74,7 @@ Saffron Planner has been tried live in Claude Code only so far.
 
 Requires Node.js 22.12 or later. Saffron Planner explores your app in
 Playwright's Chromium: install it once with
-`npx -y -p saffron-ai@1.8.7 playwright install chromium`, which takes the
+`npx -y -p saffron-ai@1.8.8 playwright install chromium`, which takes the
 build this plugin's server uses. In a project with another version of
 Playwright of its own, run the command `explore_start` gives instead. The
 first server start downloads the

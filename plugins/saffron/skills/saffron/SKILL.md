@@ -3,14 +3,14 @@ name: saffron
 description: Create, translate, or edit Saffron test scenarios in .saffron or .feature files, browser UI tests, HTTP API tests (@api) and native app tests (@mobile, preview) alike, including validating their recordings and replay, and add the helper or plugin (saffron.extensions.json) that a step about a message queue or another outside system needs. Use when asked to author or fix these test files, or to add or write a Saffron helper or plugin, in a Saffron project. Do not activate for ordinary application development, generic Cucumber projects, or requests only to run existing tests, inspect reports, review proposals, or configure Saffron otherwise.
 license: Saffron Free Use License v1.2, which lets you edit and share this skill (see the saffron-ai package LICENSE)
 metadata:
-  saffron-ai: "1.8.7"
+  saffron-ai: "1.8.8"
   author: saffron-ai
   homepage: https://saffron-ai.io
 ---
 
 # Saffron
 
-This skill describes saffron-ai 1.8.7 (see the compatibility page: https://saffron-ai.io/docs/compatibility).
+This skill describes saffron-ai 1.8.8 (see the compatibility page: https://saffron-ai.io/docs/compatibility).
 
 Apply this workflow only when asked to create, translate, or edit Saffron
 scenarios in `.saffron` or `.feature` files, or to add a helper or a plugin
@@ -117,7 +117,9 @@ made, and `trace_page` shows the page at a step (see Diagnose a red
 scenario).
 `verify` drives the app under test, runs the project's `setup` and
 `teardown` commands and starts the helpers and plugins its scenarios
-call, as `saffron run --no-agent` does: it is not read-only. When `run_plan` has `refused`, `saffron run` would stop the
+call, as `saffron run --no-agent` does: it is not read-only. With named
+`environments` these tools answer for the one in `env`: to check another, run
+`npx saffron run --no-agent --env <name>`. When `run_plan` has `refused`, `saffron run` would stop the
 whole suite (exit 2) before anything runs: fix what it names first.
 
 **Know the project before touching it:**
