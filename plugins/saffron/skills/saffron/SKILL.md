@@ -3,14 +3,14 @@ name: saffron
 description: Create, translate, or edit Saffron test scenarios in .saffron or .feature files, browser UI tests, HTTP API tests (@api) and native app tests (@mobile, preview) alike, including validating their recordings and replay, and add the helper or plugin (saffron.extensions.json) that a step about a message queue or another outside system needs. Use when asked to author or fix these test files, or to add or write a Saffron helper or plugin, in a Saffron project. Do not activate for ordinary application development, generic Cucumber projects, or requests only to run existing tests, inspect reports, review proposals, or configure Saffron otherwise.
 license: Saffron Free Use License v1.2, which lets you edit and share this skill (see the saffron-ai package LICENSE)
 metadata:
-  saffron-ai: "1.8.6"
+  saffron-ai: "1.8.7"
   author: saffron-ai
   homepage: https://saffron-ai.io
 ---
 
 # Saffron
 
-This skill describes saffron-ai 1.8.6 (see the compatibility page: https://saffron-ai.io/docs/compatibility).
+This skill describes saffron-ai 1.8.7 (see the compatibility page: https://saffron-ai.io/docs/compatibility).
 
 Apply this workflow only when asked to create, translate, or edit Saffron
 scenarios in `.saffron` or `.feature` files, or to add a helper or a plugin
@@ -157,7 +157,7 @@ agent; its binds, expected rows and row count never change.
 
 - Secrets: `{env:VAR}`, as in `When I enter "{env:ADMIN_PASSWORD}" in the password field`.
 - Shared test data (accounts, names, enum values): put it in `data/*.json` and write `{data:users.admin.email}` (file, then dotted path; one value, not a list). The recording stores the token, so editing the file changes the next replay at zero tokens. Never for secrets: data files are committed. To check a whole list (an enum), point a Then step at it: `Then the status filter should list every {data:enums.OrderStatus}`; replay iterates the file's list, so adding a value needs no re-record. `Examples: {data:roles}` reads outline rows from `data/roles.csv` or a JSON list (`.saffron` only). A value that must be new on every run (an email for a sign-up) is `{unique:name}`: fresh per run, the same within it.
-- State the application must be in before the suite (seeded users, a reset database): do not script it through the UI in every scenario. The project's `saffron.config.json` takes shell commands that run once around `saffron run`, in its `hooks` block: `"hooks": { "setup": "npm run seed", "teardown": "npm run clean" }` (teardown always runs). A file that has them at the top keeps them there, and with saffron-ai 1.8.4 or older they go at the top ([which place](references/config.md#saffronconfigjson)). Propose a seed script there; keep scenario steps for the behaviour under test. Data one scenario needs can be seeded inside it instead with a database seed step (`Given a customer "ann-{unique:c}@example.test" on the "basic" tier`), when the project configures `db` with writes on; see Database steps below.
+- State the application must be in before the suite (seeded users, a reset database): do not script it through the UI in every scenario. The project's `saffron.config.json` takes shell commands that run once around `saffron run`, in its `hooks` block: `"hooks": { "setup": "npm run seed", "teardown": "npm run clean" }` (teardown always runs). A file that has them at the top keeps them there, and with saffron-ai 1.8.4 or older they go at the top ([which place](references/config.md#saffronconfigjson)). Where the file has `environments`, write them inside each one that needs them (`"test": { "hooks": { "setup": "npm run seed" } }`): at the top they run on none. Propose a seed script there; keep scenario steps for the behaviour under test. Data one scenario needs can be seeded inside it instead with a database seed step (`Given a customer "ann-{unique:c}@example.test" on the "basic" tier`), when the project configures `db` with writes on; see Database steps below.
 - Dates: write intent when the day should move ("1 day from today" records as `{date+1}`); a date you write out (`I enter 2026-10-10`, in a table, a data file or `{env:...}`) is entered as written on every run. An Examples cell such as `{date+2:DD.MM.YYYY}` gives each row its own day. A date the app shows in words or as a range is a token too (`{date+7:D. MMM:de-DE}`, `{date+7 - +9:MMM D, YYYY}`), never a setup script.
 - Dynamic display values: capture and compare, e.g. `I record the total as "first"` … `"first" should differ from the displayed total`. A "should differ" check does not count a value the page failed to fill in, such as `Order #undefined` or `NaN`, as a change.
 
@@ -237,6 +237,11 @@ agent; its binds, expected rows and row count never change.
    the others: they replay the shared steps at zero tokens and the agent
    records only what differs. Recording them all before accepting anything
    pays for the shared steps in every scenario.
+   Where the name does not say why a scenario exists, write one or two
+   lines under it, before its first step. The agent that records and heals
+   reads them as its purpose. They are no step and no check, so what must
+   hold needs a `Then` of its own too. They start with no
+   step keyword, hold no secret, and may change without a new recording.
 6. **Review what was recorded.** Use `saffron diff` and the report/trace.
    Check that captures and comparisons use the same names and intended
    elements, waits observe the real signal, and final assertions contain
@@ -248,7 +253,8 @@ agent; its binds, expected rows and row count never change.
    one (`insensitive check:`, `volatile locator:`, `row not proved:`,
    `check weakened:`, `date not following the clock:`, `data not
    followed:`, `write not finished:`, `check changed the page:`,
-   `unstable recording:`, `page not finished:`, `old answer:`, a heal's `behavior change:` or `requirement not
+   `unstable recording:`, `page not finished:`, `old answer:`, a heal's `behavior change:` (another value or click, a step left with
+   nothing to do, or more clicks to reach a check) or `requirement not
    kept:`, a database heal or added write): fix the step and record
    again; accept such a file by name only when the note's case is meant.
    Never pass `accept --all --include-flagged` yourself: it is for a

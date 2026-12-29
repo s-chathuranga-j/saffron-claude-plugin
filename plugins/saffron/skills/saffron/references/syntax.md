@@ -48,19 +48,23 @@ Rule, before its scenarios: a second one is refused, and one under a scenario
 with no steps runs in that scenario alone, which the run warns of only where
 the header is bare, with no name and no other words under it. Number a header
 after its colon (`Scenario: 1 Buy`, `Fixture: 1 Signed in`). Under a numbered
-label (`Scenario 1: ...`) write a list with `-`, not `*`. Prose stays prose: a
-description line may start with "When" or "and", and `* item` bullets may
-follow a line like `Example usage:` in a Feature's description. In a
-scenario's own description, start a list with `-`: a `*` line there is a step.
+label (`Scenario 1: ...`) write a list with `-`, not `*`. Prose stays prose in
+a Feature's description: a line may start with "When" or "and", and `* item`
+bullets may follow a line like `Example usage:`. In a scenario's own
+description, a line that starts with `Given`, `When`, `Then`, `And`, `But` or
+`*` is a step, and one that starts with `Example:` is a new scenario: start
+with another word, and a list with `-`.
 Start no description line with a word one slip from Given, When or Then (`Teen
-accounts ...`), and no two lines of a Feature's description with step
+accounts ...`; `The` is fine), and no two lines of a Feature's description with step
 keywords. In Chinese and Japanese, write no label with a full-width colon
 (`背景：...`) in a description that has a line starting with a step keyword
 (`当前...` starts with `当`).
 
 `And`/`But` inherit action-vs-assertion from the preceding step. The
 trailing block of assertions is always strict; under the opt-in
-`adaptable-mid` policy only mid-scenario checkpoints may be adapted.
+`adaptable-mid` policy only mid-scenario checkpoints may be adapted, or
+reached through a page the app added. Before the last checks, add the
+new page as a step of its own.
 
 A check on the page's address is recorded the way the step says it: that
 the URL contains a value (`Then the URL contains "/orders"`, the default),
@@ -185,6 +189,8 @@ Then the role filter should list every {data:users.roles}
 - A missing file or key stops the run before a browser opens, by name.
 - Per environment: `data/users.staging.json` is laid over `data/users.json`
   with `--env staging` (or `SAFFRON_ENV`, or `"env"` in the config).
+  Named `environments` give each its address, `.env.<name>` and settings
+  too (config.md).
 
 ### Examples from a file (`.saffron` only)
 
