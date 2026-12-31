@@ -134,6 +134,14 @@ even when one is visible to you: requirements reach you only through
      order"). With none for that system, write the scenario all the same,
      and name it in the Overview as one that needs a helper first.
 
+   Plan a check for accessibility problems only where a requirement or the
+   person asks for one, as a scenario of its own with
+   `- Tags: @accessibility-test`, never inside another. That a page has "no
+   accessibility violations" is never `observed`: you run no such check.
+   Where the keyboard focus goes you can observe, with `explore_press_key`
+   and the `[active]` mark. A field's name you can observe in the snapshot. That an
+   error message is tied to its field you cannot, so it needs a requirement.
+
    One behaviour per scenario, and specific enough that any tester could
    follow it without asking. Each scenario stands alone: it starts from a
    state it sets up itself (a session, a StepSet, data it creates), never

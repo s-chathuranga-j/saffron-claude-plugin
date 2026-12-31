@@ -3,14 +3,14 @@ name: saffron
 description: Create, translate, or edit Saffron test scenarios in .saffron or .feature files, browser UI tests, HTTP API tests (@api) and native app tests (@mobile, preview) alike, including validating their recordings and replay, and add the helper or plugin (saffron.extensions.json) that a step about a message queue or another outside system needs. Use when asked to author or fix these test files, or to add or write a Saffron helper or plugin, in a Saffron project. Do not activate for ordinary application development, generic Cucumber projects, or requests only to run existing tests, inspect reports, review proposals, or configure Saffron otherwise.
 license: Saffron Free Use License v1.2, which lets you edit and share this skill (see the saffron-ai package LICENSE)
 metadata:
-  saffron-ai: "1.8.8"
+  saffron-ai: "1.8.9"
   author: saffron-ai
   homepage: https://saffron-ai.io
 ---
 
 # Saffron
 
-This skill describes saffron-ai 1.8.8 (see the compatibility page: https://saffron-ai.io/docs/compatibility).
+This skill describes saffron-ai 1.8.9 (see the compatibility page: https://saffron-ai.io/docs/compatibility).
 
 Apply this workflow only when asked to create, translate, or edit Saffron
 scenarios in `.saffron` or `.feature` files, or to add a helper or a plugin
@@ -56,8 +56,12 @@ Tag by what the test drives, never by screen size alone:
 - In a project that tests a native app, tag every app test `@mobile` and
   never `@mobile-view`, which would run it in the browser.
 
-A `Then` can check a page for accessibility problems (beta), in these words
-only, which Saffron compiles itself with no agent session:
+Accessibility checks (beta) go in a scenario of their own with the tag
+`@accessibility-test`, never into a functional one: text that is hard to read
+would turn the test of paying red. `saffron run` runs both kinds. Leave a
+check that already stands in another scenario where it is, unless the person
+asks to move it. A `Then` checks a page for accessibility problems in these
+words only, which Saffron compiles itself with no agent session:
 
 - `Then the page should have no accessibility violations`
 - `Then the "Payment" dialog should have no accessibility violations` (also
@@ -70,10 +74,80 @@ or an `@mobile` one), and only the name in quotes may come from an
 `Examples` column. Say first what the page should show (`Then 12 orders
 are listed`), so the check never looks at a page that is still loading.
 
-Add one only where a person asks for it. To check every page without
-changing a scenario, that person sets `accessibility.scan` or runs with
-`--a11y`, and `npx saffron a11y` lists what the last run found, with the
-element and the fix. Never accept a problem (`saffron a11y accept`) or set
+To check where the keyboard focus is, after a step that moves it, write a `Then`
+in these words. Saffron compiles it too. It is an ordinary check, not one of
+accessibility problems: it goes in any browser scenario, with the tags that your
+other tests have.
+
+```gherkin
+When I press the Tab key
+Then the "Country" list should have keyboard focus
+When I choose "Norway" in the "Country" list
+And I click the "OK" button in the fee dialog
+Then the "Country" list should have keyboard focus
+```
+
+- Also `button`, `link`, `checkbox` (a switch too), `tab`, and `list` for a dropdown or a list
+  box, by the whole name as a screen reader reads it. Two shown elements of that
+  name are a red. Only the name may come from an `Examples` column.
+- Only under a `Then`, never in an `@api` or an `@mobile` scenario. An `And` after
+  a `When` is refused.
+- Other words ("should be focused", "should not have keyboard focus") are not
+  refused: the recording agent then chooses the check, and it may not look at the
+  focus. Write these words, or tell the person. `npx saffron run --plan` prints a
+  note for a step that is nearly in them.
+- **A choice in a list does not move the focus there**, unless the check comes right
+  after it, or after the Tab key that follows. So where a dialog opens in between, as
+  above, go to the list with the Tab key before the choice.
+- **WebKit on a Mac** is as Safari: Tab goes past buttons and links, and a click puts no
+  focus on them. Test the order in Chromium or Firefox.
+- To hold an order, press Tab and check the focus, stop by stop. Each check takes half
+  a second, or 2 where something moves around the element.
+
+To check what a screen reader reads for an element, write a `Then` in these words.
+They are ordinary checks too, which Saffron compiles with no agent session, in any
+browser scenario and with no `@accessibility-test` tag:
+
+- `Then the page should have a button with the accessible name "Close"` (also field,
+  link, checkbox, tab, list)
+- `Then the "Email" field should have the accessible description "We never share it"`
+- `Then the "Email" field should have the accessible error message "Enter an email"`
+  (field, checkbox and list only), after the step that sends the wrong value, or the empty form. Green only
+  when the field is marked invalid, the message is tied to it, and a person sees it.
+
+Write the whole text as a screen reader reads it, a hidden "Error:" before it included.
+Only the texts in quotes may come from an `Examples` column. Only under a `Then` of a
+browser scenario. When one is red, fix the app; do not change the step to words the
+agent would check otherwise. For a message on the page that needs no such check, an
+ordinary step ("I should see ...") is enough.
+
+**The drawing of the focus order** is for a person to judge. It fails nothing, so never
+say that it tests the order:
+
+```bash
+npx saffron run --no-agent --filter @accessibility-test
+npx saffron report     # the Accessibility view
+```
+
+It runs the accessibility tests alone and draws the order in which Tab goes through
+the page, or the part, that each one's last step checks. So end the test with a check
+for violations, and record it first. Saffron itself presses Tab in that run, and the
+app reacts as to a person: a draft may stay saved, or a record locked. Run it only
+where the person asks for the drawing, never on production, and never to verify a
+test. `saffron run` with the file or the line checks it all and presses nothing. Nor
+does a filter that could take other tests (`@smoke or @accessibility-test`): its words
+decide, whatever a file holds. In CI, `saffron run` already runs these tests with the
+others, and only the drawing needs a job of its own.
+
+Add an accessibility check only where a person asks for it. To check every page
+without changing a scenario, that person sets `accessibility.scan` or runs with
+`--a11y` (set it for them when they ask for that). It costs no AI, only time: a run
+takes about a fifth longer, more on long forms. For tips beyond WCAG (headings, page
+regions, table headers) that person adds `accessibility.advice` to it: they stand in the report
+and fail nothing. `npx saffron a11y` lists what the last
+run found, with the element and the fix. On the first day everything is new, so the
+person accepts what is there once (`npx saffron a11y accept --all --reason "..."`) and
+commits `.saffron/accessibility.json`. Never accept a problem (`saffron a11y accept`) or set
 `accessibility.failTests` to make a run pass: both are a person's
 decision. Fix the app instead; the failure names the element and the fix.
 An editor's hint about new accessibility issues after a step is about the
@@ -574,6 +648,8 @@ depends on the row must say so:
   click, a tap, a tick, a drag or a choice by a row's value that neither the
   step nor a step before it names, and each try costs a session. When the
   page decides, say so (`the recommended plan`, `the first result`).
+  A `Then` the same: `Then the <plan> plan costs "<price>"` for the row's
+  plan, or the other rows are red. Only a person rewords a `Then`.
 - Take most care with a step that opens one item of a list. Without the
   column, another row can open the first row's item, and a check that is
   true for any item passes.
@@ -590,8 +666,14 @@ depends on the row must say so:
   (`Total: <amount>`). Give the blank case a scenario of its own.
 - Give a check that lists several rows' values a scenario of its own too.
 - Where a recording fits only its own row, the other rows are red at zero
-  tokens, and the message names the column and the step. Reword that step
-  and record again.
+  tokens, and the message names the column, the step and what to do. Where
+  the proposal suggests words that name the column and the scenario means
+  that, `npx saffron accept <file> --with-feature-edit` is enough, with
+  nothing recorded again. Where the step means what the app itself chooses
+  (`the recommended plan`, `the first result`), keep its words and record it
+  once more: `npx saffron run --rerecord <file>:<line>`. With the row's plan
+  named there, it would pass whatever the app recommends. Else reword that step and record again. Where the
+  step is a `Then`, ask the person for the new words first.
 - Give every Examples table of an Outline the same columns. Never name
   another scenario `<Outline> (example N)`: the run stops with exit 2.
 
@@ -646,7 +728,7 @@ Use Saffron itself first: `{date...}` tokens (ranges and locales included), capt
 - [Syntax cheat sheet](references/syntax.md): tables, doc strings,
   outlines, secrets, dates, captures, network waits, page furniture,
   StepSets, tags that change a run (`@api`, `@serial`, `@side-effects`,
-  `@requires:<name>`).
+  `@requires:<name>`, `@accessibility-test`).
 - [Configuration & CI](references/config.md): `saffron.config.json`,
   every command with its exit codes (`eject`, `coverage`, `diff` among
   them), `--strict`, cross-browser and browser matrix, devices, workers

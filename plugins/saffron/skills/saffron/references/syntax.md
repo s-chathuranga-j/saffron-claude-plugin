@@ -467,6 +467,7 @@ Tags that change how a scenario runs:
 | `@serial` | Never runs at the same time as another `@serial` scenario |
 | `@serial:<name>` | Never runs at the same time as another scenario with that name (`@serial:rooms`); any case, and commas give several (`@serial:rooms,users`) |
 | `@requires:<name>` | Not run where `capabilities` in `saffron.config.json` sets that name to `false` (`"issuer-redirect": false`): red, blocked by the environment, naming it, and never recorded or healed around it |
+| `@accessibility-test` | An accessibility test, in the browser: runs with the others. With a filter for this tag alone, Saffron also presses Tab through its page and draws the order |
 | `@REQ-12` (matching `requirementTag`) | The requirement the scenario covers: `saffron coverage` maps it, and `verify` reports one left uncovered |
 
 `@serial` holds across workers, the record and heal phases, a heal's proof

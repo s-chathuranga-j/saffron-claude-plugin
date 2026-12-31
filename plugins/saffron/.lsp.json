@@ -4,7 +4,7 @@
     "args": [
       "-y",
       "-p",
-      "saffron-ai@1.8.8",
+      "saffron-ai@1.8.9",
       "saffron",
       "lsp"
     ],
