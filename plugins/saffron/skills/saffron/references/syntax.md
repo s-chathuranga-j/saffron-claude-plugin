@@ -259,6 +259,136 @@ And the total should match "NOK [\d,]+"
 And the "Book" link should point to "/booking"
 ```
 
+## Requests by name
+
+Saffron performs these steps itself: no agent, zero tokens, never healed.
+Write them in exactly these words, in a browser scenario.
+
+```gherkin
+Background:
+  Given these requests:
+    | name        | request          |
+    | load cart   | GET /api/cart    |
+    | place order | POST /api/orders |
+  And I open the shop
+
+Scenario: An order is placed once
+  When I open the cart
+  And I wait for the "load cart" request
+  And I place the order
+  Then the "place order" request should have answered 201
+  And the "place order" request should have been sent once
+  And the "place order" request should have been sent with:
+    | /quantity | 2    |
+    | /sku      | LAMP |
+```
+
+- Also `should have been sent`, `... twice`, `... 3 times`, and
+  `should not have been sent`. A status is a number or `2xx`.
+- Name requests above the step that makes the page send them. A name that a
+  scenario does not use is fine, so name them in the `Background:`.
+- A request used once needs no name: `the "POST /api/orders" request ...`.
+- An address is a method and a path on the app's own site, or a whole
+  `https://` address. `*` stands for one part of a path. The query counts
+  only when written. An `Examples` column may fill a part of it, the status
+  and the values, never a name or a word of the step.
+- For GraphQL, add an `operation` column to the table.
+- In the table of fields, `2` is a number and `"2"` is text; in a form or a
+  query every value is text.
+- What counts: every request since the step that named it, or since the
+  scenario began for an address. The status is the latest request's.
+  `should have been sent with:` holds when one of them carried the fields,
+  and says nothing of fields it does not list.
+- `once` and `should not have been sent` look when the page has settled, and
+  half a second longer. A second request that comes later is not seen: put
+  the count last, after a check of what the page then shows.
+- Checks already wait for what the page sends or loads. Add a wait (`When I
+  wait for the "load cart" request`) only where a step needs the answer
+  before it can start.
+- The app's own site is `baseURL`'s, on any port or subdomain. Another site
+  needs its whole address, with `https://` or `http://`.
+- A phrase with a name nobody gave is refused before any session, and so is
+  other wording about a request that has a name. The plain prose below is
+  the agent's to record: never mix the two for one check.
+- `should not have been sent` passes for a misspelt address too. Its
+  recording is held for a person's review (`insensitive check:`): say so, and
+  ask them to compare the address with the app before they accept it.
+- With several people, a wait, a check and an answer belong to the browser of
+  the step's person: `As "Ann" the "place order" request ...`. Names hold for
+  all of them.
+- Not in an `@api` or `@mobile` scenario, nor in a `Fixture:`.
+
+### Answers the scenario decides
+
+To test what the app does when a request fails, is slow or brings other data.
+Saffron performs these too; the server is not asked, except where said.
+
+```gherkin
+Given the "place order" request fails with 503
+Given the first "place order" request fails with 503
+Given the "place order" request gets no answer
+Given the "load cart" request is held
+When the "load cart" request is released
+Given the "load cart" request is mocked with "data/answers/empty-cart.json"
+Given the "load cart" request is mocked with 404 and "data/answers/none.json"
+Given the "place order" request is mocked with 201:
+  """
+  { "id": "ORD-1" }
+  """
+Given the real "load cart" answer is changed:
+  | /total          | 0          |
+  | /items/0/status | "SOLD_OUT" |
+```
+
+- A whole scenario reads so: decide, act, check, and act again where needed.
+
+  ```gherkin
+  Scenario: A second press places the order
+    Given the first "place order" request fails with 503
+    When I place the order
+    Then I should see "Please try again"
+    When I place the order
+    Then I should see "Thank you"
+  ```
+
+- For "the service is down", use `fails with 503`; `gets no answer` is a lost
+  connection.
+- A held request goes on once it is released: to the server, or to the answer
+  an earlier step decided for it. For "fails, then works" use `the first ...`,
+  written twice to fail two times: different answers are given in the order
+  they are written. Without a release it
+  waits until the scenario ends.
+- A request that is answered here counts in `should have been sent` like any
+  other. One that reaches the server after `the first ...` or a release is
+  real: tag the scenario `@side-effects` as for any real write.
+- Write it above the step that makes the page send the request: often above
+  the step that opens the page. It holds until the scenario ends or a later
+  step decides otherwise. Once every `the first ...` is used, the next
+  request reaches the server, or gets the answer an earlier step decided.
+- One that is never used is red, so a misspelt address never passes. Only in
+  a `Background:` may a scenario leave it unused.
+- Then check what the page shows. The status of an answer that the scenario
+  made up is refused as a check: it holds whatever the app does.
+  `should have been sent` and its other forms are fine.
+- `fails with` takes 4xx or 5xx, and a body under it after a colon. A mock
+  takes 2xx, 4xx or 5xx. No redirects.
+- Prefer `the real ... answer is changed:` over a mock for a request that
+  reads: the server answers, and only those fields change. It is refused for
+  one that writes.
+- With a pinned contract, a body the API could never answer is refused.
+  Without one, tell your user that nothing confirms the body of an error or
+  of a request that writes.
+- For a request that reads, a new recording is also replayed once with the
+  server's own answer. A 2xx JSON mock with other fields, or one where the
+  server fails, is held for a person's review (`mock differs:`): correct the
+  mock, or tell your user that the server fails. They can accept it by file
+  where that server is not built yet. A scenario that passes with the real
+  answer too is held as `insensitive check:`: check what the page shows only
+  with the made-up one.
+- A mock's file name may hold an `Examples` column: `"data/<case>.json"`.
+- Never put a secret in a body: `{env:...}` is refused there.
+- Do not add one to make a failing test pass, or because the server is down.
+
 ## Network-aware steps (no keywords, plain prose)
 
 ```gherkin

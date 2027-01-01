@@ -85,6 +85,8 @@ browser scenarios.
 A scenario tagged both `@mobile` and `@api`, a `Fixture:` in front of a
 mobile scenario, an Outline whose rows (an Examples block's tags) disagree on
 `@mobile`, `@ios` or `@android`, a platform the config does not set up,
+a step about the requests a web page sends or their answers
+([syntax](syntax.md#requests-by-name)),
 and a scenario with more people (`As "..."`) than the platform has
 devices.
 

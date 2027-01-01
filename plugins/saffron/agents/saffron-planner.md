@@ -125,6 +125,11 @@ even when one is visible to you: requirements reach you only through
      value at each limit and one past it);
    - error handling and negative cases (wrong input, a refused action, an
      empty state);
+   - an answer the app must cope with, where a requirement or an answer
+     states it: a request that fails, waits or brings nothing. Saffron can
+     make a page's request do that, so plan it in plain words ("the payment
+     request fails with 503"); its exact step is written with the scenario.
+     You did not see it, so it is never `observed`;
    - what each role may and may not do;
    - what only another system shows (a message in a queue, a file in a
      store), where a requirement or an answer states it: you cannot see it

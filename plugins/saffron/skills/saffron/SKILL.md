@@ -3,14 +3,14 @@ name: saffron
 description: Create, translate, or edit Saffron test scenarios in .saffron or .feature files, browser UI tests, HTTP API tests (@api) and native app tests (@mobile, preview) alike, including validating their recordings and replay, and add the helper or plugin (saffron.extensions.json) that a step about a message queue or another outside system needs. Use when asked to author or fix these test files, or to add or write a Saffron helper or plugin, in a Saffron project. Do not activate for ordinary application development, generic Cucumber projects, or requests only to run existing tests, inspect reports, review proposals, or configure Saffron otherwise.
 license: Saffron Free Use License v1.2, which lets you edit and share this skill (see the saffron-ai package LICENSE)
 metadata:
-  saffron-ai: "1.8.9"
+  saffron-ai: "1.9.0"
   author: saffron-ai
   homepage: https://saffron-ai.io
 ---
 
 # Saffron
 
-This skill describes saffron-ai 1.8.9 (see the compatibility page: https://saffron-ai.io/docs/compatibility).
+This skill describes saffron-ai 1.9.0 (see the compatibility page: https://saffron-ai.io/docs/compatibility).
 
 Apply this workflow only when asked to create, translate, or edit Saffron
 scenarios in `.saffron` or `.feature` files, or to add a helper or a plugin
@@ -56,7 +56,7 @@ Tag by what the test drives, never by screen size alone:
 - In a project that tests a native app, tag every app test `@mobile` and
   never `@mobile-view`, which would run it in the browser.
 
-Accessibility checks (beta) go in a scenario of their own with the tag
+Accessibility checks go in a scenario of their own with the tag
 `@accessibility-test`, never into a functional one: text that is hard to read
 would turn the test of paying red. `saffron run` runs both kinds. Leave a
 check that already stands in another scenario where it is, unless the person
@@ -152,6 +152,14 @@ commits `.saffron/accessibility.json`. Never accept a problem (`saffron a11y acc
 decision. Fix the app instead; the failure names the element and the fix.
 An editor's hint about new accessibility issues after a step is about the
 app's page too: leave the step as it is.
+
+Steps about the requests a page sends are Saffron's own too, with no agent
+session, in the words that
+[references/syntax.md](references/syntax.md#requests-by-name) lists. Use them
+where a test must know what the page sent, how often, or with which status.
+The same section has the steps that make a request fail, hold it back, mock
+its answer or change the real one. Use one only where the user wants to test
+what the app does then, never to get round a server that is down or slow.
 
 Your job when writing tests is to make that economy work. Three rules
 matter more than everything else:
@@ -326,7 +334,7 @@ agent; its binds, expected rows and row count never change.
    tests the written requirement. Investigate `UNVERIFIED` proposals; do
    not accept them to finish the task or weaken the expected behavior.
    Read every note beside a step. `accept --all` skips a proposal held by
-   one (`insensitive check:`, `volatile locator:`, `row not proved:`,
+   one (`insensitive check:`, `mock differs:`, `volatile locator:`, `row not proved:`,
    `check weakened:`, `date not following the clock:`, `data not
    followed:`, `write not finished:`, `check changed the page:`,
    `unstable recording:`, `page not finished:`, `old answer:`, a heal's `behavior change:` (another value or click, a step left with
