@@ -35,6 +35,44 @@ Never add a package to make an ordinary step work, and never use a helper
 to do what the app should do (create the order the scenario is about) or to
 decide whether a check passes.
 
+## Emails, their codes and links
+
+For a sign-up, a password reset or any email the app sends, offer the person
+`saffron-plugin-mailpit`. It reads Mailpit, a free mail catcher that runs on
+their machine or in CI, and the app must send its mail there: ask whether it
+does, or can. It needs `saffron-ai` 1.9.1 or later.
+https://saffron-ai.io/docs/emails has the setup. Then:
+
+```gherkin
+When I sign up as "ann-{unique:mail}@example.test"
+And I enter the code emailed to "ann-{unique:mail}@example.test"
+Then I should see "Welcome"
+```
+
+- A new address in each run, `{unique:...}`, and the same one in both steps. A
+  fixed one takes the code of an earlier test or try, and is never proved:
+  create an account that must exist in the test itself.
+- A link by its words: `I open the "Reset password" link emailed to "..."`.
+- Which code, where an email has several: `I enter the sign-in code emailed to
+  "..."`.
+- The recording keeps the words by the code or link. When the email says it in
+  other words, a run with its AI heals the step, for review, and the step's own
+  text stays as it is. A `--no-agent` run with no such heal is red. With the
+  heal waiting for review it is yellow, and green once it is accepted.
+  For a link whose words change often, name its purpose: `I open the password
+  reset link emailed to "..."`.
+- The subject too, where the app sends several kinds of email there: `I open
+  the link of the "Reset your password" email to "..."`.
+- After a second email to the address, such as "Send again" or a sign-in code
+  after the sign-up: `I enter the code from the second email to "..."`.
+- A check: `Then the mail service has an email "Your order" for "..." within
+  30 seconds`. "mail" is the plugin's name in `saffron.extensions.json`.
+- Entering the code or opening the link works in web pages and in `@api`
+  scenarios, not in `@mobile` ones, and `saffron eject` writes such a scenario as
+  `test.fixme`.
+- Never write a code into a step or ask the person for one. Nobody sees it, you
+  included. A code from an authenticator app cannot be used yet.
+
 ## Before you add a package
 
 **Ask the person first, and change nothing before the yes**, `package.json`
@@ -76,7 +114,8 @@ without asking them.
 Three files: the program, its contract, and `saffron.extensions.json`. A whole
 program, for RabbitMQ, whose messages are JSON on the topic exchange `orders`
 (another system has another library, and the same rules). For RabbitMQ itself,
-first offer the person the ready plugin, `saffron-plugin-rabbitmq`:
+first offer the person the ready plugin, `saffron-plugin-rabbitmq`, and for
+emails `saffron-plugin-mailpit` (https://saffron-ai.io/docs/emails):
 
 ```js
 // helpers/queue.mjs
@@ -202,6 +241,12 @@ The program must:
 - answer what it found (`{ "messages": [...] }`), never a verdict
   (`{ "passed": true }`).
 - answer an error with 4xx or 5xx, never with an empty list.
+- hand over a one-time code from an email in a field named `otp`, and a link
+  with a token in `linkSecret`, and take both out of any other text it
+  answers with. Saffron hides these two, and a browser step may type or open
+  only these: another credential is refused. On such a request, parameters
+  named `code` and `link` mean the words to look by, which a heal may change:
+  give any other parameter another name.
 - take a filter for a value of this run (`?reference=`), and answer at
   once. The step waits by asking again.
 

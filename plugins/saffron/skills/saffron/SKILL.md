@@ -3,14 +3,14 @@ name: saffron
 description: Create, translate, or edit Saffron test scenarios in .saffron or .feature files, browser UI tests, HTTP API tests (@api) and native app tests (@mobile, preview) alike, including validating their recordings and replay, and add the helper or plugin (saffron.extensions.json) that a step about a message queue or another outside system needs. Use when asked to author or fix these test files, or to add or write a Saffron helper or plugin, in a Saffron project. Do not activate for ordinary application development, generic Cucumber projects, or requests only to run existing tests, inspect reports, review proposals, or configure Saffron otherwise.
 license: Saffron Free Use License v1.2, which lets you edit and share this skill (see the saffron-ai package LICENSE)
 metadata:
-  saffron-ai: "1.9.0"
+  saffron-ai: "1.9.1"
   author: saffron-ai
   homepage: https://saffron-ai.io
 ---
 
 # Saffron
 
-This skill describes saffron-ai 1.9.0 (see the compatibility page: https://saffron-ai.io/docs/compatibility).
+This skill describes saffron-ai 1.9.1 (see the compatibility page: https://saffron-ai.io/docs/compatibility).
 
 Apply this workflow only when asked to create, translate, or edit Saffron
 scenarios in `.saffron` or `.feature` files, or to add a helper or a plugin
@@ -745,7 +745,8 @@ Use Saffron itself first: `{date...}` tokens (ranges and locales included), capt
 - [API tests](references/api.md): `@api` scenarios, the pinned contract,
   writing and reviewing request steps, fixtures, API calls from a browser
   scenario.
-- [Helpers and plugins](references/helpers.md): a message queue or any
+- [Helpers and plugins](references/helpers.md): emails with their codes
+  and links, a message queue or any
   system only a library reaches, through a small service Saffron starts and
   stops, and `saffron.extensions.json`.
 - [Native app tests](references/mobile.md): `@mobile` scenarios, `@ios`
